@@ -1,292 +1,155 @@
-% Adaptation of the "latex-presentation" sty file by pmichaillat
-% Repository: https://github.com/pmichaillat/latex-presentation
+% luhmann.sty — slim LaTeX Beamer theme
+% Adaptation of "latex-presentation" by Pierre-Olivier Michaillat
+%   https://github.com/pmichaillat/latex-presentation
+%
+% v2.0 — design pass: semantic palette, dark mode, refined title page,
+%        section divider slides, progress-bar footer, hairline frame titles.
 
-% ---- Define Bielefeld University Green ----
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann}[2026/06/13 v2.0 Julian's beamer theme]
+
+% ---- Package options ---------------------------------------------------
+
+\newif\if@luhmann@dark\@luhmann@darkfalse
+\newif\if@luhmann@footer\@luhmann@footertrue
+\newif\if@luhmann@progress\@luhmann@progresstrue
+\newif\if@luhmann@sectionslide\@luhmann@sectionslidetrue
+
+\DeclareOption{dark}{\@luhmann@darktrue}
+\DeclareOption{light}{\@luhmann@darkfalse}
+\DeclareOption{nofooter}{\@luhmann@footerfalse}
+\DeclareOption{noprogress}{\@luhmann@progressfalse}
+\DeclareOption{nosectionslide}{\@luhmann@sectionslidefalse}
+\DeclareOption*{\PackageWarning{luhmann}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+% ---- Fonts -------------------------------------------------------------
+
 \usepackage[dvipsnames]{xcolor}
-\definecolor{BielefeldGreen}{RGB}{0,102,51}
-
-% ---- Select text fonts -----
-
-% Apply more sophisticated fonts
 \usefonttheme{professionalfonts}
-
-% Select text font
 \usepackage{sourcesanspro}
-
-% Define semibold font series
 \DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
 \DeclareTextFontCommand{\textsb}{\sbseries}
-
-% Select monospaced font
 \usepackage{sourcecodepro}
-
-% Select font encoding 
 \usepackage[T1]{fontenc}
-
-% Select URL font
 \usepackage{url}
 
-% QR codes
+% QR codes + absolute positioning
 \usepackage{qrcode}
-\usepackage[absolute,overlay]{textpos}  % for positioning QR code
+\usepackage[absolute,overlay]{textpos}
 
-% Define custom commands with complex argument specifications
+% xparse for alert macros
 \usepackage{xparse}
 
-% ---- Select math fonts -----
-
-% Select symbol font
+% Math fonts (Euler family)
 \usepackage{MnSymbol}
-
-% Select calligraphic and blackboard-bold fonts
 \usepackage[cal=euler,bb=fourier]{mathalpha}
-
-% Enable bold math characters
-\newcommand{\hmmax}{0} % Avoid "Too many math alphabets" error
-\newcommand{\bmmax}{0} % Avoid "Too many math alphabets" error
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
 \usepackage{bm}
-
-% Select font for Roman letters, Greek letters, digits, and punctuation
 \usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
-
-% Correct spacing around certain Roman letters
 \MTsetmathskips{y}{2mu}{0mu}
 \MTsetmathskips{j}{2mu}{0mu}
 
-% ---- Select Beamer theme ----
+% ---- Beamer base -------------------------------------------------------
 
-% Select theme
 \usetheme{Boadilla}
-
-% Select color theme
 \usecolortheme[]{seagull}
-
-% Make covered elements transparent
 \setbeamercovered{transparent}
-
-% Remove navigation symbols
 \setbeamertemplate{navigation symbols}{}
 
-% ---- Adjust slide layout ----
+% ---- Palette -----------------------------------------------------------
 
-% Set layout on title page
-\setbeamertemplate{title page}[default][left,leftskip=-8pt]
+% BielefeldGreen kept for backwards compat with user TikZ
+\definecolor{BielefeldGreen}{RGB}{0,102,51}
 
-% Set margins on regular pages
-\setbeamersize{text margin left=5mm,text margin right=5mm}
+\if@luhmann@dark
+  \definecolor{paper}{RGB}{22,22,24}
+  \definecolor{ink}{RGB}{232,230,224}
+  \definecolor{ink60}{RGB}{150,148,142}
+  \definecolor{ink20}{RGB}{70,68,66}
+  \definecolor{accent}{RGB}{78,168,108}
+  \definecolor{pos}{RGB}{120,180,130}
+  \definecolor{neg}{RGB}{210,110,110}
+  \definecolor{neu}{RGB}{120,160,210}
+\else
+  \definecolor{paper}{RGB}{250,249,246}
+  \definecolor{ink}{RGB}{28,28,30}
+  \definecolor{ink60}{RGB}{110,110,115}
+  \definecolor{ink20}{RGB}{210,208,202}
+  \definecolor{accent}{RGB}{0,102,51}
+  \definecolor{pos}{RGB}{47,109,62}
+  \definecolor{neg}{RGB}{158,52,52}
+  \definecolor{neu}{RGB}{42,84,130}
+\fi
 
-% ---- Adjust spacing ----
+% Backwards compat names for example/user TikZ code
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
 
-% Set spacing between lines
+% ---- Canvas + base colors ---------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+% ---- Spacing & microtype ----------------------------------------------
+
 \usepackage[onehalfspacing]{setspace}
-
-% Set spacing on lines
 \usepackage{microtype}
-
-% Remove ligatures
 \DisableLigatures[f]{encoding = *, family = * }
 
-% ---- Adjust font sizes and shapes ----
+% Margins
+\setbeamersize{text margin left=8mm, text margin right=8mm}
 
-% Set title font
-\setbeamerfont{title}{size=\huge, series=\scshape}
+% ---- Frame title -------------------------------------------------------
 
-% Set author font
-\setbeamerfont{author}{size=\large}
-
-% Set frame title font
-\setbeamerfont{frametitle}{series=\scshape}
-
-% Ensure uniform capitalization of frame title, and lower title
-\setbeamertemplate{frametitle}{\vskip3mm\MakeLowercase{\insertframetitle}}
-
-% Format continuation count for multipage slides
+\setbeamerfont{frametitle}{series=\scshape, size=\Large}
+\setbeamertemplate{frametitle}{%
+  \vskip3.5mm%
+  \hbox{\MakeLowercase{\insertframetitle}}%
+  \vskip2mm%
+  {\color{ink20}\hrule height 0.4pt}%
+}
 \setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
 
-% Set list font
-\setbeamerfont{itemize/enumerate subbody}{size=\normalsize} % Second level
-\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize} % Third level
+% ---- Lists -------------------------------------------------------------
 
-% Set theorem fonts
-\setbeamerfont{block title}{series=\sbseries,size=\normalsize} % Title
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\scshape\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
 
-% Set button font
-\setbeamerfont{button}{size=\footnotesize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
 
-% ---- Adjust colors ----
-
-% Define colors
-\colorlet{BlackGray}{black!85!}
-\colorlet{DarkGray}{gray!60!}
-\colorlet{LightGray}{gray!30!}
-
-% Set title color
-\setbeamercolor{title}{fg=BlackGray}
-
-% Set frame title color
-\setbeamercolor{frametitle}{fg=BlackGray}
-
-% Set text color
-\setbeamercolor{normal text}{fg=BlackGray}
-
-% Set list items color
-\setbeamercolor{itemize item}{fg=DarkGray} % Itemized list, first level
-\setbeamercolor{itemize subitem}{fg=DarkGray}  % Itemized list, second level
-\setbeamercolor{itemize subsubitem}{fg=DarkGray}  % Itemized list, third level
-\setbeamercolor{enumerate item}{fg=DarkGray}  % Numbered list, first level
-\setbeamercolor{enumerate subitem}{fg=DarkGray}  % Numbered list, second level
-\setbeamercolor{enumerate subsubitem}{fg=DarkGray}  % Numbered list, third level
-
-% Set theorem colors
-\setbeamercolor{block title}{fg=BlackGray,bg=LightGray} % Title
-\setbeamercolor{block body}{fg=BlackGray,bg=LightGray} % Body
-
-% Set footer color
-\setbeamercolor{footline}{fg=DarkGray}
-
-% Set button colors
-\setbeamercolor{button}{fg=DarkGray, bg=white}
-
-% ---- Format title slide ----
-
-% Set fonts for title and subtitle
-\setbeamerfont{title}{size=\huge, series=\scshape}
-\setbeamerfont{subtitle}{size=\huge, series=\scshape}
-
-% Title capitalization and underline
-\let\oldtitle\title
-\renewcommand{\title}[1]{%
-  \oldtitle[]{\MakeLowercase{#1}}%
-}
-
-% Subtitle formatting (lowercased only — spacing now handled in title page template)
-\let\oldsubtitle\subtitle
-\renewcommand{\subtitle}[1]{%
-  \oldsubtitle[]{\MakeLowercase{#1}}%
-}
-
-% QR code link
-\newcommand{\slidelink}[1]{\def\insertslidelink{#1}}
-
-% Custom title page template with tighter spacing
-\setbeamertemplate{title page}{
-  \vbox{}
-  \vfill
-  \begin{flushleft}
-    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
-    \vspace{0.3em}
-    {\color{BlackGray}\rule{\textwidth}{1pt}\par}
-    \vspace{0.3em}
-    {\usebeamerfont{subtitle}\usebeamercolor[fg]{title}\insertsubtitle\par}
-    \vspace{1cm}
-    {\usebeamerfont{author}\insertauthor\par}
-    \vskip0.5em
-    {\insertdate\par}
-  \end{flushleft}
-
-  % QR code in bottom right (smaller)
-  \begin{textblock*}{2cm}(0.88\paperwidth,0.83\paperheight)
-    \vspace{-1em}
-    \qrcode[height=1.4cm]{\insertslidelink}
-  \end{textblock*}
-
-  \vfill
-}
-
-% ---- Format lists ----
-
-% Format itemized lists
-\setbeamertemplate{itemize item}{\textbullet} % First-level item
-\setbeamertemplate{itemize subitem}{\textendash} % Second-level item
-\setbeamertemplate{itemize subsubitem}{\textsquare} % Third-level item
-
-% Format numbered lists
-\setbeamertemplate{enumerate item}[default] % First-level item
-\setbeamertemplate{enumerate subitem}{\alph{enumii}.} % Second-level item
-\setbeamertemplate{enumerate subsubitem}{\roman{enumiii}.} % Third-level item
-
-% ---- Create text alerts ----
-
-% Standard alert (using Bielefeld University green instead of RubineRed)
-\NewDocumentCommand{\al}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{BielefeldGreen}{#2}}%
-  {\textcolor<#1>{BielefeldGreen}{#2}}%
-}
-
-% Green, positive alert
-\NewDocumentCommand{\alg}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{Green}{#2}}%
-  {\textcolor<#1>{Green}{#2}}%
-}
-
-% Red, negative alert
-\NewDocumentCommand{\alr}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{Red}{#2}}%
-  {\textcolor<#1>{Red}{#2}}%
-}
-
-% Blue, zero alert
-\NewDocumentCommand{\alb}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{NavyBlue}{#2}}%
-  {\textcolor<#1>{NavyBlue}{#2}}%
-}
-
-% ---- Format figures and tables ----
-
-% Enhance table formatting
-\usepackage{booktabs}
-
-% Enable multiple rows in table
-\usepackage{multirow}
-
-% Customize captions
-\usepackage{caption}
-
-% Format captions
-\captionsetup{labelformat=empty,size=normalsize}
-
-% Center figures
-\let\oldincludegraphics\includegraphics 
-\renewcommand{\includegraphics}[2][]{\centering\oldincludegraphics[#1]{#2}}
-
-% ---- Format theorems ----
-
-\setbeamertemplate{blocks}[rounded][shadow=false]
-
-% Define new theorems
-\newtheorem{proposition}{Proposition}
-\newtheorem{assumption}{Assumption}
-\newtheorem{remark}{Remark}
-
-% ---- Create section slide ----
-
-% Increase section slide title size (from \LARGE to \Huge)
-\newcommand{\heading}[1]{\Huge\scshape\color{BlackGray}\singlespacing\MakeLowercase{#1}}
-
-% ---- Create last slide ----
-
-\newcommand{\lastslide}{{\setbeamercolor{normal text}{bg=LightGray}\begin{frame}\end{frame}}}
-
-% ---- Define shortcuts for pictograms ----
-
-\newcommand{\up}{\textuparrow\,}
-\newcommand{\down}{\textdownarrow\,}
-\renewcommand{\flat}{\textrightarrow\,}
-\newcommand{\then}{$\rightsquigarrow\,$}
-\newcommand{\so}{{$\Rightarrow\,$}}
-
-% ---- Remove or insert slide numbers ----
-
-% Remove slide numbers by default
-\setbeamertemplate{footline}{}
-
-% Uncomment the line below to insert slide numbers
-\setbeamertemplate{footline}[frame number]
-
-% custom environments
 \newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
 \newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
-\newcommand{\dash}{\setlength\itemindent{15pt}\item[$\rightarrow$]\setlength\itemindent{0pt}}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
 \newcommand{\subitem}{%
   \setlength{\itemsep}{0pt}%
   \setlength{\parsep}{0pt}%
@@ -295,3 +158,212 @@
   \item
   \setlength\itemindent{0pt}%
 }
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- Title page -------------------------------------------------------
+
+% Slidelink. Use a slot macro rather than a runtime conditional —
+% conditionals inside \begin{frame} get eaten by Beamer's parser.
+\def\insertslidelink{}
+\newcommand{\luhmann@qrslot}{}
+\newcommand{\slidelink}[1]{%
+  \def\insertslidelink{#1}%
+  \renewcommand{\luhmann@qrslot}{%
+    \vbox{%
+      \hbox{\qrcode[height=1.2cm]{#1}}%
+      \vskip1mm
+      {\tiny\color{ink60} #1}%
+    }%
+  }%
+}
+
+% Title and subtitle: lowercased; subtitle is subordinate (smaller, ink60)
+\setbeamerfont{title}{size=\fontsize{30pt}{34pt}\selectfont, series=\scshape\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, series=\scshape}
+\setbeamerfont{author}{size=\small, series=\scshape}
+\setbeamerfont{date}{size=\small, series=\scshape}
+\setbeamerfont{institute}{size=\scriptsize, series=\scshape}
+
+\let\oldtitle\title
+\renewcommand{\title}[1]{\oldtitle[]{\MakeLowercase{#1}}}
+\let\oldsubtitle\subtitle
+\renewcommand{\subtitle}[1]{\oldsubtitle[]{\MakeLowercase{#1}}}
+
+% Title page anchored low-left: heavy \vskip pushes the block down to ~52%
+% of paperheight, then content runs to the bottom. Author/date and QR
+% share a baseline row.
+\setbeamertemplate{title page}{%
+  \vbox{}\vfill
+  \begin{flushleft}%
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+    \vskip2mm
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+    \vskip2mm
+    {\color{accent}\rule{\textwidth}{0.8pt}}\par
+    \vskip3mm
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+    \vskip10mm
+    \noindent
+    \begin{minipage}[b]{0.68\textwidth}
+      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+      \vskip0.5mm
+      {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[b]{0.28\textwidth}
+      \raggedleft
+      \luhmann@qrslot
+    \end{minipage}%
+  \end{flushleft}%
+  \vskip3mm
+}
+
+% ---- Section divider slide --------------------------------------------
+
+\if@luhmann@sectionslide
+  \AtBeginSection[]{%
+    {\setbeamertemplate{footline}{}%
+     \begin{frame}[plain,noframenumbering]
+       \vfill
+       \begin{flushleft}
+         \hspace*{8mm}%
+         {\color{accent}\Large\scshape\bfseries\Roman{section}}\par
+         \vskip3em
+         \hspace*{8mm}%
+         {\color{ink}\fontsize{42pt}{48pt}\selectfont\scshape%
+          \insertsection\par}
+         \vskip1.5em
+         \hspace*{8mm}%
+         {\color{accent}\rule{4cm}{0.8pt}}
+       \end{flushleft}
+       \vfill
+     \end{frame}}
+  }
+\fi
+
+% Legacy \heading kept as a no-op alias for old decks
+\newcommand{\heading}[1]{\Huge\scshape\color{ink}\singlespacing\MakeLowercase{#1}}
+
+% ---- TOC ---------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\MakeLowercase{\inserttocsection}}%
+  }%
+}
+
+% ---- Footer / progress bar --------------------------------------------
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\scriptsize\scshape\color{ink60}\insertsection}%
+          \hfill%
+          {\scriptsize\scshape\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip-1pt
+      % hairline + progress fill
+      \hbox to \paperwidth{%
+        \color{ink20}\rule{\paperwidth}{0.4pt}%
+      }%
+      \vskip-0.4pt
+      \if@luhmann@progress
+        \hbox to \paperwidth{%
+          {\color{accent}%
+           \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.4pt}}%
+          \hfill%
+        }%
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Alert commands (semantic palette) --------------------------------
+
+% Standard alert (accent)
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{#2}}%
+  {\textcolor<#1>{accent}{#2}}%
+}
+
+% Positive (forest green)
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
+  {\textcolor<#1>{pos}{#2}}%
+}
+
+% Negative (oxblood)
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
+  {\textcolor<#1>{neg}{#2}}%
+}
+
+% Neutral (slate blue)
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
+  {\textcolor<#1>{neu}{#2}}%
+}
+
+% ---- Figures & tables -------------------------------------------------
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% Center figures
+\let\oldincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{\centering\oldincludegraphics[#1]{#2}}
+
+% ---- Last slide -------------------------------------------------------
+
+\newcommand{\lastslide}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \centering
+     {\Large\scshape\color{ink60}\inserttitle}\par
+     \vskip1em
+     {\color{accent}\rule{2cm}{0.8pt}}\par
+     \vskip1em
+     {\small\scshape\color{ink60}%
+      \insertauthor\enspace\textperiodcentered\enspace\insertdate}\par
+     \vfill
+     \begin{textblock*}{2cm}(0.85\paperwidth,0.80\paperheight)
+       \luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+% ---- Pictogram shortcuts ----------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+\renewcommand{\flat}{\textrightarrow\,}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}

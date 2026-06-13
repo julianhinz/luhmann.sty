@@ -1,0 +1,158 @@
+% Shared body for example.tex (light) and example-dark.tex (dark).
+% Preamble (documentclass + \usepackage{luhmann}) is set by each wrapper.
+
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetikzlibrary{positioning, arrows.meta, decorations.pathmorphing}
+
+\title{secret gadget program}
+\subtitle{q branch briefing}
+\author{james bond \texttt{007}}
+\institute{Her Majesty's Secret Service}
+\date{\today}
+\slidelink{https://mi6.gov.uk/briefings/gadgets}
+
+\begin{document}
+
+% ---- 1. Title slide -----------------------------------------------------
+\frame{\titlepage}
+
+% ---- 2. Table of contents ----------------------------------------------
+\begin{frame}
+    \frametitle{outline}
+    \tableofcontents
+\end{frame}
+
+% ---- 3. Section: Situation ---------------------------------------------
+\section{Situation}
+
+% ---- 4. Plain itemize slide --------------------------------------------
+\begin{frame}
+    \frametitle{mission status}
+
+    \begin{itemize}
+    \item \textsb{Readiness level:} \al{greenlighted}
+    \item \textsb{Mission risk:} \alr{elevated}
+    \item \textsb{Backup protocol:} \alb{in testing phase}
+    \end{itemize}
+
+    \vspace{1em}
+
+    \begin{wideitemize}
+    \item \textsb{Active field agents:} 5
+    \item \textsb{Undetected anomalies:} 2
+    \item \textsb{Next sync with HQ:} \texttt{Friday 0700}
+    \end{wideitemize}
+\end{frame}
+
+% ---- 5. Two-column: left text, right image -----------------------------
+\begin{frame}
+    \frametitle{theatre of operations}
+    \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+        \vspace{0.4em}
+        Reports place the target at a private airfield outside
+        Monte Carlo. Surveillance suggests a window of
+        \al{72 hours} before the asset is moved.
+
+        \begin{wideitemize}
+        \item Local contacts: \texttt{2}
+        \item Extraction routes: \texttt{3}
+        \item Friendly assets in theatre: \al{Felix Leiter}
+        \end{wideitemize}
+
+        \then\ Recommend \al{Mediterranean deployment}.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+        \begin{tikzpicture}[scale=0.95]
+        % stylised map placeholder
+        \draw[ink20, thin] (0,0) rectangle (6,4);
+        \draw[ink20, very thin] (0,0) grid[step=0.5] (6,4);
+        \node[ink60, font=\scriptsize\scshape, anchor=north west] at (0.15,3.85) {mediterranean theatre};
+        \draw[accent, thick] (1.2,2.6) circle (0.25);
+        \node[accent, font=\scriptsize, below=2pt] at (1.2,2.35) {MC};
+        \draw[ink60, thick, decorate, decoration={snake, amplitude=1pt, segment length=6pt}]
+            (1.2,2.6) -- (3.6,1.4);
+        \draw[ink60] (3.6,1.4) circle (0.18);
+        \node[ink60, font=\scriptsize, below=2pt] at (3.6,1.15) {Cap d'Antibes};
+        \end{tikzpicture}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+% ---- 6. Section: Inventory ---------------------------------------------
+\section{Inventory}
+
+% ---- 7. Table slide ----------------------------------------------------
+\begin{frame}
+    \frametitle{gadget deployment matrix}
+
+    \vspace{0.5em}
+    \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textsc{gadget} & \textsc{function} & \textsc{status} \\
+    \midrule
+    DB12 & Off-road assault vehicle & \al{Operational} \\
+    Omega Seamaster & EMP + decryptor & \alr{Faulty} \\
+    Pen communicator & Long-range voice & \al{Operational} \\
+    Cufflinks & Controlled detonation & \alb{Pending approval} \\
+    Jetpack Mk II & Urban extraction & \alr{Unstable at altitude} \\
+    \bottomrule
+    \end{tabular}
+\end{frame}
+
+% ---- 8. TikZ schematic slide -------------------------------------------
+\begin{frame}
+    \frametitle{schematic: pen communicator}
+
+    \vspace{1em}
+    \centering
+    \scalebox{1.4}{%
+    \begin{tikzpicture}[every node/.style={font=\small}]
+    % Pen body
+    \draw[thick, ink] (0,0) rectangle (5,0.7);
+    % Sections
+    \draw[dashed, ink20] (1.2,0) -- (1.2,0.7);
+    \draw[dashed, ink20] (3.8,0) -- (3.8,0.7);
+
+    % Labels
+    \node[below, ink] at (0.6,0) {Ink chamber};
+    \node[below, ink] at (2.5,0) {Voice mic};
+    \node[below, ink] at (4.4,0) {Antenna};
+
+    % Signal waves
+    \foreach \i in {0.1, 0.2, 0.3} {
+        \draw[->, thick, ink] (5,0.35) -- ++(0.5+\i,0.2);
+        \draw[->, thick, ink] (5,0.35) -- ++(0.5+\i,-0.2);
+    }
+    \draw[->, ultra thick, accent] (5,0.35) -- ++(1.3,0);
+    \node[right, ink] at (6.5,0.35) {Encrypted signal};
+    \end{tikzpicture}}
+\end{frame}
+
+% ---- 9. Fullscreen image slide -----------------------------------------
+\begin{frame}[plain]
+    \begin{tikzpicture}[remember picture, overlay]
+    \fill[ink] (current page.south west) rectangle (current page.north east);
+    \foreach \i in {0,...,40} {
+        \fill[paper, opacity=0.10] (rand*8,rand*5) circle (0.02+rand*0.04);
+    }
+    \node[paper, font=\Huge\scshape, anchor=south west, inner sep=0pt]
+        at ([shift={(8mm,12mm)}]current page.south west)
+        {operation kingfisher};
+    \node[anchor=south west, inner sep=0pt]
+        at ([shift={(8mm,9mm)}]current page.south west)
+        {\color{accent}\rule{3cm}{0.8pt}};
+    \node[ink60, font=\small\scshape, anchor=south west, inner sep=0pt]
+        at ([shift={(8mm,5mm)}]current page.south west)
+        {mediterranean, 0300 hours};
+    \end{tikzpicture}
+\end{frame}
+
+% ---- 10. Section: Briefing closed --------------------------------------
+\section{Briefing closed}
+
+% ---- 11. Last slide ----------------------------------------------------
+\lastslide
+
+\end{document}

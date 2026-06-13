@@ -1,0 +1,46 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile example.tex (light)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: example.tex
+
+      - name: Compile example-dark.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: example-dark.tex
+
+      - name: Assemble release bundle
+        run: |
+          mkdir -p luhmann
+          cp luhmann.sty \
+             example.tex example-body.tex example-dark.tex \
+             example.pdf example-dark.pdf \
+             README.md CHANGELOG.md latexmkrc \
+             luhmann/ 2>/dev/null || true
+          # LICENSE optional; ignore if missing
+          cp LICENSE luhmann/ 2>/dev/null || true
+          zip -r luhmann.zip luhmann
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            luhmann.zip
+            luhmann.sty
+            example.pdf
+            example-dark.pdf
+          generate_release_notes: true
