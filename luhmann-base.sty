@@ -1,0 +1,191 @@
+% luhmann-base.sty — v3.0 shared infrastructure
+% Theme-agnostic: alert macros, legacy aliases, slidelink, lastslide shell,
+% pictograms, list macros, \AtBeginSection dispatcher hook, color-slot
+% guards, robust math/footer guards.
+%
+% Loaded by luhmann.sty after option processing; consumed by all four
+% per-theme slot files (color/font/inner/outer).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-base}[2026/06/14 v3.0 shared infrastructure]
+
+% ---- Package loads (theme-agnostic) -----------------------------------
+
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{xparse}
+\RequirePackage{xstring}              % for host-extraction in \slidelink
+\RequirePackage{qrcode}
+\RequirePackage[absolute,overlay]{textpos}
+\RequirePackage{MnSymbol}
+\RequirePackage[cal=euler,bb=fourier]{mathalpha}
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
+\RequirePackage{bm}
+\RequirePackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
+\MTsetmathskips{y}{2mu}{0mu}
+\MTsetmathskips{j}{2mu}{0mu}
+
+\RequirePackage{microtype}
+\RequirePackage[onehalfspacing]{setspace}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{caption}
+
+% Disable ligatures globally (scoped re-enable possible in user code)
+\DisableLigatures[f]{encoding = *, family = * }
+
+% ---- Beamer base ------------------------------------------------------
+
+\usetheme{Boadilla}
+\usecolortheme[]{seagull}        % overridden by luhmann-color-<theme>.sty
+\setbeamercovered{transparent}
+\setbeamertemplate{navigation symbols}{}
+
+% ---- Legacy color aliases ---------------------------------------------
+
+\definecolor{BielefeldGreen}{RGB}{0,102,51}   % constant, theme-agnostic
+
+% Aliases that themes resolve via \colorlet after their palette loads.
+% Themes MUST run: \colorlet{BlackGray}{ink}\colorlet{DarkGray}{ink60}\colorlet{LightGray}{ink20}
+% in their luhmann-color-<theme>.sty.
+
+% ---- \slidelink + host extraction -------------------------------------
+
+\def\insertslidelink{}
+\def\luhmann@hostvalue{}
+\newcommand{\luhmann@compute@host}[1]{%
+  \StrBehind{#1//}{//}[\luhmann@tmp]%
+  \StrBefore{\luhmann@tmp/}{/}[\luhmann@hostvalue]%
+}
+\newcommand{\slidelink}[1]{%
+  \def\insertslidelink{#1}%
+  \luhmann@compute@host{#1}%
+}
+
+% ---- QR slot helper (consumed by outer templates) ---------------------
+
+% Outer files can call \luhmann@qrslot to drop a QR + host caption.
+% Empty if \slidelink was never called.
+\newcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \vbox{%
+      \hbox{\qrcode[height=1.4cm]{\insertslidelink}}%
+      \vskip1mm
+      {\tiny\color{ink60}\luhmann@hostvalue}%
+    }%
+  \fi
+}
+
+% ---- Alert macros ------------------------------------------------------
+
+% Color names resolved at render time from luhmann-color-<theme>.sty.
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{#2}}{\textcolor<#1>{accent}{#2}}%
+}
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}{\textcolor<#1>{pos}{#2}}%
+}
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}{\textcolor<#1>{neg}{#2}}%
+}
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}{\textcolor<#1>{neu}{#2}}%
+}
+
+% ---- \trackcaps (\MakeUppercase-safe wrapper for Beamer inserts) ------
+
+% Routes a Beamer insert (\insertauthor, \insertinstitute, \insertsection, etc.)
+% through \MakeUppercase without tripping the expl3 \__text_expand_space:w
+% clash. Strategy: swap each insert for its \beamer@short* counterpart and
+% gobble any \inst/\and/\thanks before \MakeUppercase fires.
+% Usage: \trackcaps{\insertauthor}
+\makeatletter
+\newcommand{\trackcaps}[1]{%
+  \begingroup
+    \def\inst##1{}\def\and{ }\def\thanks##1{}%
+    \let\insertauthor\beamer@shortauthor
+    \let\insertinstitute\beamer@shortinstitute
+    \let\inserttitle\beamer@shorttitle
+    \MakeUppercase{#1}%
+  \endgroup
+}
+\makeatother
+
+% ---- \centergraphics (F7 — replaces v2.0's \renewcommand{\includegraphics}) -
+
+\let\luhmann@origincludegraphics\includegraphics
+\newcommand{\centergraphics}[2][]{\begin{center}\luhmann@origincludegraphics[#1]{#2}\end{center}}
+
+% ---- \flat math-mode guard (F6) ---------------------------------------
+
+\let\luhmann@origflat\flat
+\renewcommand{\flat}{\ifmmode\luhmann@origflat\else\textrightarrow\,\fi}
+
+% ---- Pictograms -------------------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}
+
+% ---- List macros ------------------------------------------------------
+
+\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
+\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
+\newcommand{\subitem}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength\itemindent{15pt}%
+  \item
+  \setlength\itemindent{0pt}%
+}
+
+% ---- \heading{...} shell (theme overrides) ----------------------------
+
+\providecommand{\heading}[1]{{\Huge\bfseries #1}}
+
+% ---- \textsb (semibold) shell — themes redefine per font choice -------
+
+\providecommand{\textsb}[1]{\textbf{#1}}
+
+% ---- Section divider dispatcher hook (F9) -----------------------------
+
+% Outer file defines \luhmann@sectiondivider; if it doesn't, use a fallback.
+\providecommand{\luhmann@sectiondivider}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill\centering{\Huge\insertsection}\vfill
+   \end{frame}}%
+}
+
+\AtBeginDocument{%
+  \if@luhmann@sectionslide
+    \AtBeginSection[]{\luhmann@sectiondivider}%
+  \fi
+}
+
+% ---- \lastslide dispatcher hook ---------------------------------------
+
+\providecommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill\centering\inserttitle\par\vskip1em\insertauthor\vfill
+   \end{frame}}%
+}
+\newcommand{\lastslide}{\luhmann@lastslide@template}
+
+% ---- Color-slot guard (custom-theme safety) ---------------------------
+
+\AtBeginDocument{%
+  \@for\luhmann@col:={paper,ink,ink60,ink20,accent,pos,neg,neu}\do{%
+    \@ifundefined{\string\color@\luhmann@col}{%
+      \PackageError{luhmann}%
+        {Color `\luhmann@col' not defined by theme `\luhmann@theme'}%
+        {Every theme's luhmann-color-<theme>.sty must define paper, ink, ink60, ink20, accent, pos, neg, neu. See README §custom-themes.}%
+    }{}%
+  }%
+}
+
+\endinput
