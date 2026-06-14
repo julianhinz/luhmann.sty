@@ -1,369 +1,87 @@
-% luhmann.sty — slim LaTeX Beamer theme
-% Adaptation of "latex-presentation" by Pierre-Olivier Michaillat
-%   https://github.com/pmichaillat/latex-presentation
+% luhmann.sty — v3.0 multi-theme dispatcher
+% Loads luhmann-base.sty + four per-theme slots:
+%   luhmann-color-<theme>.sty   palette
+%   luhmann-font-<theme>.sty    fonts + sizes
+%   luhmann-inner-<theme>.sty   frametitle, itemize, blocks
+%   luhmann-outer-<theme>.sty   title page, section divider, footer, lastslide
 %
-% v2.0 — design pass: semantic palette, dark mode, refined title page,
-%        section divider slides, progress-bar footer, hairline frame titles.
+% Usage:
+%   \usepackage[voss,dark]{luhmann}
+%   \usepackage[kim]{luhmann}                 (light is default)
+%   \usepackage{luhmann}                      (classic is default theme)
+%   \usepackage[mytheme]{luhmann}             (custom theme via convention)
+%
+% Engine: pdflatex (some themes also work under xelatex/lualatex with font swaps)
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{luhmann}[2026/06/13 v2.0 Julian's beamer theme]
+\ProvidesPackage{luhmann}[2026/06/14 v3.0 Julian's multi-theme Beamer system]
 
-% ---- Package options ---------------------------------------------------
+% ---- Internal state ----------------------------------------------------
 
-\newif\if@luhmann@dark\@luhmann@darkfalse
-\newif\if@luhmann@footer\@luhmann@footertrue
-\newif\if@luhmann@progress\@luhmann@progresstrue
-\newif\if@luhmann@sectionslide\@luhmann@sectionslidetrue
+\def\luhmann@theme{classic}        % default theme
+\def\luhmann@mode{light}            % default mode
 
-\DeclareOption{dark}{\@luhmann@darktrue}
-\DeclareOption{light}{\@luhmann@darkfalse}
-\DeclareOption{nofooter}{\@luhmann@footerfalse}
-\DeclareOption{noprogress}{\@luhmann@progressfalse}
+\newif\if@luhmann@footer            \@luhmann@footertrue
+\newif\if@luhmann@progress          \@luhmann@progresstrue
+\newif\if@luhmann@sectionslide      \@luhmann@sectionslidetrue
+\newif\if@luhmann@chrome            \@luhmann@chromefalse
+\newif\ifluhmann@dark               \luhmann@darkfalse
+
+\def\luhmann@modes@seen{}
+
+% ---- Known theme options (positional) ----------------------------------
+
+\DeclareOption{classic}   {\def\luhmann@theme{classic}}
+\DeclareOption{voss}      {\def\luhmann@theme{voss}}
+\DeclareOption{park}      {\def\luhmann@theme{park}}
+\DeclareOption{kim}       {\def\luhmann@theme{kim}}
+\DeclareOption{castellano}{\def\luhmann@theme{castellano}}
+\DeclareOption{sato}      {\def\luhmann@theme{sato}}
+\DeclareOption{studio}    {\def\luhmann@theme{studio}}
+
+% ---- Mode options ------------------------------------------------------
+
+\DeclareOption{light}{%
+  \def\luhmann@mode{light}\luhmann@darkfalse
+  \edef\luhmann@modes@seen{\luhmann@modes@seen,light}%
+}
+\DeclareOption{dark}{%
+  \def\luhmann@mode{dark}\luhmann@darktrue
+  \edef\luhmann@modes@seen{\luhmann@modes@seen,dark}%
+}
+
+% ---- Knob options ------------------------------------------------------
+
+\DeclareOption{nofooter}      {\@luhmann@footerfalse}
+\DeclareOption{noprogress}    {\@luhmann@progressfalse}
 \DeclareOption{nosectionslide}{\@luhmann@sectionslidefalse}
-\DeclareOption*{\PackageWarning{luhmann}{Unknown option `\CurrentOption'}}
+\DeclareOption{chrome}        {\@luhmann@chrometrue}
+
+% ---- Unknown option = custom theme name (convention-based) -------------
+
+% Use \edef so \CurrentOption is captured at option-processing time, not later
+\DeclareOption*{\edef\luhmann@theme{\CurrentOption}}
+
 \ProcessOptions\relax
 
-% ---- Fonts -------------------------------------------------------------
+% ---- Mode-collision warning --------------------------------------------
 
-\usepackage[dvipsnames]{xcolor}
-\usefonttheme{professionalfonts}
-\usepackage{sourcesanspro}
-\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
-\DeclareTextFontCommand{\textsb}{\sbseries}
-\usepackage{sourcecodepro}
-\usepackage[T1]{fontenc}
-\usepackage{url}
-
-% QR codes + absolute positioning
-\usepackage{qrcode}
-\usepackage[absolute,overlay]{textpos}
-
-% xparse for alert macros
-\usepackage{xparse}
-
-% Math fonts (Euler family)
-\usepackage{MnSymbol}
-\usepackage[cal=euler,bb=fourier]{mathalpha}
-\newcommand{\hmmax}{0}
-\newcommand{\bmmax}{0}
-\usepackage{bm}
-\usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
-\MTsetmathskips{y}{2mu}{0mu}
-\MTsetmathskips{j}{2mu}{0mu}
-
-% ---- Beamer base -------------------------------------------------------
-
-\usetheme{Boadilla}
-\usecolortheme[]{seagull}
-\setbeamercovered{transparent}
-\setbeamertemplate{navigation symbols}{}
-
-% ---- Palette -----------------------------------------------------------
-
-% BielefeldGreen kept for backwards compat with user TikZ
-\definecolor{BielefeldGreen}{RGB}{0,102,51}
-
-\if@luhmann@dark
-  \definecolor{paper}{RGB}{22,22,24}
-  \definecolor{ink}{RGB}{232,230,224}
-  \definecolor{ink60}{RGB}{150,148,142}
-  \definecolor{ink20}{RGB}{70,68,66}
-  \definecolor{accent}{RGB}{78,168,108}
-  \definecolor{pos}{RGB}{120,180,130}
-  \definecolor{neg}{RGB}{210,110,110}
-  \definecolor{neu}{RGB}{120,160,210}
-\else
-  \definecolor{paper}{RGB}{250,249,246}
-  \definecolor{ink}{RGB}{28,28,30}
-  \definecolor{ink60}{RGB}{110,110,115}
-  \definecolor{ink20}{RGB}{210,208,202}
-  \definecolor{accent}{RGB}{0,102,51}
-  \definecolor{pos}{RGB}{47,109,62}
-  \definecolor{neg}{RGB}{158,52,52}
-  \definecolor{neu}{RGB}{42,84,130}
-\fi
-
-% Backwards compat names for example/user TikZ code
-\colorlet{BlackGray}{ink}
-\colorlet{DarkGray}{ink60}
-\colorlet{LightGray}{ink20}
-
-% ---- Canvas + base colors ---------------------------------------------
-
-\setbeamercolor{background canvas}{bg=paper}
-\setbeamercolor{normal text}{fg=ink, bg=paper}
-\setbeamercolor{title}{fg=ink}
-\setbeamercolor{subtitle}{fg=ink60}
-\setbeamercolor{frametitle}{fg=ink}
-\setbeamercolor{author}{fg=ink60}
-\setbeamercolor{date}{fg=ink60}
-\setbeamercolor{institute}{fg=ink60}
-
-\setbeamercolor{itemize item}{fg=accent}
-\setbeamercolor{itemize subitem}{fg=ink60}
-\setbeamercolor{itemize subsubitem}{fg=ink60}
-\setbeamercolor{enumerate item}{fg=accent}
-\setbeamercolor{enumerate subitem}{fg=ink60}
-\setbeamercolor{enumerate subsubitem}{fg=ink60}
-
-\setbeamercolor{block title}{fg=ink, bg=ink20}
-\setbeamercolor{block body}{fg=ink, bg=ink20}
-
-\setbeamercolor{section in toc}{fg=ink}
-\setbeamercolor{section in toc shaded}{fg=ink60}
-
-\setbeamercolor{footline}{fg=ink60}
-\setbeamercolor{button}{fg=ink60, bg=paper}
-
-% ---- Spacing & microtype ----------------------------------------------
-
-\usepackage[onehalfspacing]{setspace}
-\usepackage{microtype}
-\DisableLigatures[f]{encoding = *, family = * }
-
-% Margins
-\setbeamersize{text margin left=8mm, text margin right=8mm}
-
-% ---- Frame title -------------------------------------------------------
-
-\setbeamerfont{frametitle}{series=\scshape, size=\Large}
-\setbeamertemplate{frametitle}{%
-  \vskip3.5mm%
-  \hbox{\MakeLowercase{\insertframetitle}}%
-  \vskip2mm%
-  {\color{ink20}\hrule height 0.4pt}%
+% \luhmann@modes@seen accumulates a comma-separated list of every mode
+% option seen during \ProcessOptions. If more than one shows up, warn.
+\def\luhmann@check@conflict#1,#2,#3\@nil{%
+  \def\luhmann@tmp{#2}%
+  \ifx\luhmann@tmp\empty\else
+    \PackageWarning{luhmann}{Conflicting modes in options — using `\luhmann@mode'}%
+  \fi
 }
-\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+\expandafter\luhmann@check@conflict\luhmann@modes@seen,,,\@nil
 
-% ---- Lists -------------------------------------------------------------
+% ---- Cascade load ------------------------------------------------------
 
-\setbeamertemplate{itemize item}{\color{accent}\textendash}
-\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
-\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
-\setbeamertemplate{enumerate item}{\color{accent}\scshape\bfseries\insertenumlabel.}
-\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
-\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+\RequirePackage{luhmann-base}
+\RequirePackage{luhmann-color-\luhmann@theme}
+\RequirePackage{luhmann-font-\luhmann@theme}
+\RequirePackage{luhmann-inner-\luhmann@theme}
+\RequirePackage{luhmann-outer-\luhmann@theme}
 
-\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
-\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
-
-\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
-\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
-\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
-\newcommand{\subitem}{%
-  \setlength{\itemsep}{0pt}%
-  \setlength{\parsep}{0pt}%
-  \setlength{\topsep}{0pt}%
-  \setlength\itemindent{15pt}%
-  \item
-  \setlength\itemindent{0pt}%
-}
-
-% ---- Blocks / theorems -------------------------------------------------
-
-\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
-\setbeamertemplate{blocks}[default]
-
-\newtheorem{proposition}{Proposition}
-\newtheorem{assumption}{Assumption}
-\newtheorem{remark}{Remark}
-
-% ---- Title page -------------------------------------------------------
-
-% Slidelink. Use a slot macro rather than a runtime conditional —
-% conditionals inside \begin{frame} get eaten by Beamer's parser.
-\def\insertslidelink{}
-\newcommand{\luhmann@qrslot}{}
-\newcommand{\slidelink}[1]{%
-  \def\insertslidelink{#1}%
-  \renewcommand{\luhmann@qrslot}{%
-    \vbox{%
-      \hbox{\qrcode[height=1.5cm]{#1}}%
-      \vskip1mm
-      {\tiny\color{ink60} #1}%
-    }%
-  }%
-}
-
-% Title and subtitle: lowercased; subtitle is subordinate (smaller, ink60)
-\setbeamerfont{title}{size=\fontsize{30pt}{34pt}\selectfont, series=\scshape\bfseries}
-\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, series=\scshape}
-\setbeamerfont{author}{size=\small, series=\scshape}
-\setbeamerfont{date}{size=\small, series=\scshape}
-\setbeamerfont{institute}{size=\scriptsize, series=\scshape}
-
-\let\oldtitle\title
-\renewcommand{\title}[1]{\oldtitle[]{\MakeLowercase{#1}}}
-\let\oldsubtitle\subtitle
-\renewcommand{\subtitle}[1]{\oldsubtitle[]{\MakeLowercase{#1}}}
-
-% Title page anchored low-left: heavy \vskip pushes the block down to ~52%
-% of paperheight, then content runs to the bottom. Author/date and QR
-% share a baseline row.
-\setbeamertemplate{title page}{%
-  \vbox{}\vfill
-  \begin{flushleft}%
-    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
-    \vskip2mm
-    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
-    \vskip2mm
-    {\color{accent}\rule{\textwidth}{0.8pt}}\par
-    \vskip3mm
-    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
-    \vskip7mm
-    \noindent
-    \begin{minipage}[b]{0.68\textwidth}
-      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
-      \vskip0.5mm
-      {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
-    \end{minipage}%
-    \hfill
-    \begin{minipage}[b]{0.28\textwidth}
-      \raggedleft
-      \luhmann@qrslot
-    \end{minipage}%
-  \end{flushleft}%
-  \vskip3mm
-}
-
-% ---- Section divider slide --------------------------------------------
-
-\if@luhmann@sectionslide
-  \AtBeginSection[]{%
-    {\setbeamertemplate{footline}{}%
-     \begin{frame}[plain,noframenumbering]
-       \vfill
-       \begin{flushleft}
-         \hspace*{8mm}%
-         {\color{accent}\Large\scshape\bfseries\Roman{section}}\par
-         \vskip3em
-         \hspace*{8mm}%
-         {\color{ink}\fontsize{42pt}{48pt}\selectfont\scshape%
-          \insertsection\par}
-         \vskip1.5em
-         \hspace*{8mm}%
-         {\color{accent}\rule{4cm}{0.8pt}}
-       \end{flushleft}
-       \vfill
-     \end{frame}}
-  }
-\fi
-
-% Legacy \heading kept as a no-op alias for old decks
-\newcommand{\heading}[1]{\Huge\scshape\color{ink}\singlespacing\MakeLowercase{#1}}
-
-% ---- TOC ---------------------------------------------------------------
-
-\setbeamertemplate{section in toc}{%
-  \par\medskip
-  \hbox{%
-    \hbox to 2.5em{\color{accent}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
-    \hskip0.5em
-    {\large\inserttocsection}%
-  }%
-}
-\setbeamertemplate{section in toc shaded}{%
-  \par\medskip
-  \hbox{%
-    \hbox to 2.5em{\color{ink20}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
-    \hskip0.5em
-    {\color{ink60}\large\MakeLowercase{\inserttocsection}}%
-  }%
-}
-
-% ---- Footer / progress bar --------------------------------------------
-
-\if@luhmann@footer
-  \setbeamertemplate{footline}{%
-    \ifnum\c@framenumber=1\else
-      \leavevmode%
-      \hbox{%
-        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
-          {\scriptsize\scshape\color{ink60}\insertsection}%
-          \hfill%
-          {\scriptsize\scshape\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
-        \end{beamercolorbox}%
-      }%
-      \vskip-1pt
-      % hairline + progress fill
-      \hbox to \paperwidth{%
-        \color{ink20}\rule{\paperwidth}{0.4pt}%
-      }%
-      \vskip-0.4pt
-      \if@luhmann@progress
-        \hbox to \paperwidth{%
-          {\color{accent}%
-           \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.4pt}}%
-          \hfill%
-        }%
-      \fi
-    \fi
-  }
-\else
-  \setbeamertemplate{footline}{}
-\fi
-
-% ---- Alert commands (semantic palette) --------------------------------
-
-% Standard alert (accent)
-\NewDocumentCommand{\al}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{accent}{#2}}%
-  {\textcolor<#1>{accent}{#2}}%
-}
-
-% Positive (forest green)
-\NewDocumentCommand{\alg}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
-  {\textcolor<#1>{pos}{#2}}%
-}
-
-% Negative (oxblood)
-\NewDocumentCommand{\alr}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
-  {\textcolor<#1>{neg}{#2}}%
-}
-
-% Neutral (slate blue)
-\NewDocumentCommand{\alb}{o g}{%
-  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
-  {\textcolor<#1>{neu}{#2}}%
-}
-
-% ---- Figures & tables -------------------------------------------------
-
-\usepackage{booktabs}
-\usepackage{multirow}
-\usepackage{caption}
-\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
-
-% Center figures
-\let\oldincludegraphics\includegraphics
-\renewcommand{\includegraphics}[2][]{\centering\oldincludegraphics[#1]{#2}}
-
-% ---- Last slide -------------------------------------------------------
-
-\newcommand{\lastslide}{%
-  {\setbeamertemplate{footline}{}%
-   \begin{frame}[plain,noframenumbering]
-     \vfill
-     \centering
-     {\Large\scshape\color{ink60}\inserttitle}\par
-     \vskip1em
-     {\color{accent}\rule{2cm}{0.8pt}}\par
-     \vskip1em
-     {\small\scshape\color{ink60}%
-      \insertauthor\enspace\textperiodcentered\enspace\insertdate}\par
-     \vfill
-     \begin{textblock*}{2cm}(0.85\paperwidth,0.80\paperheight)
-       \luhmann@qrslot
-     \end{textblock*}
-   \end{frame}}%
-}
-
-% ---- Pictogram shortcuts ----------------------------------------------
-
-\newcommand{\up}{\textuparrow\,}
-\newcommand{\down}{\textdownarrow\,}
-\renewcommand{\flat}{\textrightarrow\,}
-\newcommand{\then}{$\rightsquigarrow\,$}
-\newcommand{\so}{{$\Rightarrow\,$}}
+\endinput

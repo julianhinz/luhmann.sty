@@ -99,7 +99,9 @@
 % clash. Strategy: swap each insert for its \beamer@short* counterpart and
 % gobble any \inst/\and/\thanks before \MakeUppercase fires.
 % Usage: \trackcaps{\insertauthor}
-\makeatletter
+% Note: @ is already a letter inside a .sty file (set by \usepackage).
+% No need for \makeatletter/\makeatother here — and adding \makeatother
+% mid-file would break the catcode for the rest of the package body.
 \newcommand{\trackcaps}[1]{%
   \begingroup
     \def\inst##1{}\def\and{ }\def\thanks##1{}%
@@ -109,12 +111,12 @@
     \MakeUppercase{#1}%
   \endgroup
 }
-\makeatother
 
 % ---- \centergraphics (F7 — replaces v2.0's \renewcommand{\includegraphics}) -
 
-\let\luhmann@origincludegraphics\includegraphics
-\newcommand{\centergraphics}[2][]{\begin{center}\luhmann@origincludegraphics[#1]{#2}\end{center}}
+% Opt-in centered graphics; does NOT redefine \includegraphics (which would
+% break inside tabular/minipage/TikZ nodes).
+\newcommand{\centergraphics}[2][]{\begin{center}\includegraphics[#1]{#2}\end{center}}
 
 % ---- \flat math-mode guard (F6) ---------------------------------------
 
@@ -161,9 +163,11 @@
 }
 
 \AtBeginDocument{%
+  \makeatletter
   \if@luhmann@sectionslide
     \AtBeginSection[]{\luhmann@sectiondivider}%
   \fi
+  \makeatother
 }
 
 % ---- \lastslide dispatcher hook ---------------------------------------
@@ -179,13 +183,15 @@
 % ---- Color-slot guard (custom-theme safety) ---------------------------
 
 \AtBeginDocument{%
+  \makeatletter
   \@for\luhmann@col:={paper,ink,ink60,ink20,accent,pos,neg,neu}\do{%
     \@ifundefined{\string\color@\luhmann@col}{%
       \PackageError{luhmann}%
         {Color `\luhmann@col' not defined by theme `\luhmann@theme'}%
-        {Every theme's luhmann-color-<theme>.sty must define paper, ink, ink60, ink20, accent, pos, neg, neu. See README §custom-themes.}%
+        {Every theme's luhmann-color-<theme>.sty must define paper, ink, ink60, ink20, accent, pos, neg, neu. See README sections.}%
     }{}%
   }%
+  \makeatother
 }
 
 \endinput
