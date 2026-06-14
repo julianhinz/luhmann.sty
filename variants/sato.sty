@@ -1,0 +1,663 @@
+% sato.sty — Ren Sato variant of luhmann.sty
+% Arc / Raycast / Cobalt-Grid: italic display serif over geometric sans,
+% graph-paper substrate, single cobalt anchor block per slide, terracotta
+% closer. Light mode default. Compile with pdflatex.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sato}[2026/06/13 v0.2 Sato variant of luhmann theme]
+
+% ---- Package options ---------------------------------------------------
+
+\newif\if@sato@dark\@sato@darkfalse
+\newif\if@sato@footer\@sato@footertrue
+\newif\if@sato@progress\@sato@progresstrue
+\newif\if@sato@sectionslide\@sato@sectionslidetrue
+
+\DeclareOption{dark}{\@sato@darktrue}
+\DeclareOption{light}{\@sato@darkfalse}
+\DeclareOption{nofooter}{\@sato@footerfalse}
+\DeclareOption{noprogress}{\@sato@progressfalse}
+\DeclareOption{nosectionslide}{\@sato@sectionslidefalse}
+\DeclareOption*{\PackageWarning{sato}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+% ---- Fonts -------------------------------------------------------------
+
+\usepackage[dvipsnames]{xcolor}
+\usefonttheme{professionalfonts}
+
+% Body sans: Inter (set as default sans + default family)
+\usepackage[sfdefault]{inter}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\DeclareTextFontCommand{\textsb}{\sbseries}
+
+% Display serif: EB Garamond — exposed via \displayitalic helper so it
+% doesn't pollute body text.
+\usepackage{ebgaramond}
+
+% Mono: Inconsolata (JetBrains Mono is OTF-only; Inconsolata is the
+% pdflatex-compatible substitute for `\texttt` and giant numerals).
+\usepackage{inconsolata}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% textcase gives us \MakeTextUppercase, which handles \texttt{...} and
+% other robust commands inside \insertauthor etc without triggering the
+% LaTeX3 \__text_expand_space:w clash.
+\usepackage{textcase}
+
+% \displayitalic{...} — switch into EB Garamond italic for display use only
+\newcommand{\displayitalic}[1]{{\fontfamily{EBGaramond-LF}\selectfont\itshape #1}}
+
+% QR codes + absolute positioning + TikZ for graph paper and section dividers
+\usepackage{qrcode}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% xparse for alert macros
+\usepackage{xparse}
+
+% Math fonts (Euler family)
+\usepackage{MnSymbol}
+\usepackage[cal=euler,bb=fourier]{mathalpha}
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
+\usepackage{bm}
+\usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
+\MTsetmathskips{y}{2mu}{0mu}
+\MTsetmathskips{j}{2mu}{0mu}
+
+% ---- Beamer base -------------------------------------------------------
+
+\usetheme{Boadilla}
+\usecolortheme[]{seagull}
+\setbeamercovered{transparent}
+\setbeamertemplate{navigation symbols}{}
+
+% ---- Palette -----------------------------------------------------------
+
+% Legacy alias retained for back-compat with user TikZ. Not used internally.
+\definecolor{BielefeldGreen}{RGB}{0,102,51}
+
+\if@sato@dark
+  \definecolor{paper}{RGB}{14,16,22}
+  \definecolor{paper2}{RGB}{22,25,34}
+  \definecolor{ink}{RGB}{236,234,228}
+  \definecolor{ink60}{RGB}{156,158,164}
+  \definecolor{ink20}{RGB}{54,58,70}
+  \definecolor{accent}{RGB}{108,142,248}
+  \definecolor{accent2}{RGB}{240,132,92}
+  \definecolor{pos}{RGB}{78,170,118}
+  \definecolor{neg}{RGB}{220,100,100}
+  \definecolor{neu}{RGB}{120,160,230}
+\else
+  \definecolor{paper}{RGB}{248,247,244}
+  \definecolor{paper2}{RGB}{242,240,234}
+  \definecolor{ink}{RGB}{18,20,28}
+  \definecolor{ink60}{RGB}{108,112,124}
+  \definecolor{ink20}{RGB}{214,214,210}
+  \definecolor{accent}{RGB}{30,63,176}
+  \definecolor{accent2}{RGB}{214,92,54}
+  \definecolor{pos}{RGB}{34,120,78}
+  \definecolor{neg}{RGB}{176,56,56}
+  \definecolor{neu}{RGB}{48,96,156}
+\fi
+
+% Legacy color aliases for older decks using these names directly
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Canvas + base colors ---------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=paper2}
+\setbeamercolor{block body}{fg=ink, bg=paper2}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+% ---- Spacing & microtype ----------------------------------------------
+
+\usepackage[onehalfspacing]{setspace}
+\usepackage{microtype}
+% Schenk #8 (round-2): scope ligature suppression to the body family only.
+% The original `family = *` killed ff/ffi/fl across captions, code, and
+% third-party fonts indiscriminately. The intent was to fix Inter's
+% over-eager `fi` ligature on display lines; scope it there.
+\DisableLigatures[f]{encoding = T1, family = Inter-LF}
+
+% Margins (left tight to host the cobalt block, right slightly larger).
+% F1 (round-2): reserve a 14mm footer-safe zone via an explicit
+% \beamer@@bottommargin so itemize bodies can't collide with the dot-strip
+% footer. Beamer's \setbeamersize accepts `text margin bottom` since
+% beamer 3.50; we use it and fall back to the underlying length.
+\setbeamersize{text margin left=8mm, text margin right=10mm}
+\@ifundefined{beamer@bottommargin}{}{\setlength\beamer@bottommargin{14mm}}
+
+% ---- Cobalt block primitive -------------------------------------------
+%
+% \cobaltblock[width]{height} — exposes the accent rectangle primitive.
+% Default width is 3mm. Used in frame titles and reusable in user layouts.
+\newcommand{\cobaltblock}[2][3mm]{%
+  {\color{accent}\rule[0pt]{#1}{#2}}%
+}
+
+% ---- Frame title -------------------------------------------------------
+%
+% No rule. Slim cobalt block flush-left, 6mm gap, then sentence-case
+% bold Inter title. The block is the anchor.
+
+% F3+F4 (round-2): frame title drops 15pt -> 13pt and top \vskip 3.5mm
+% -> 2mm. Baseline now sits ~12-14mm from the top edge — matches the
+% panel's "12-14mm-from-top" target. The cobalt block stays at 12pt to
+% keep visual mass parity with the title.
+\setbeamerfont{frametitle}{series=\bfseries, size=\fontsize{13pt}{16pt}\selectfont}
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{%
+    \cobaltblock{12pt}%
+    \hskip6mm%
+    \raisebox{1pt}{\bfseries\fontsize{13pt}{16pt}\selectfont\insertframetitle}%
+  }%
+  \vskip2mm%
+}
+\setbeamertemplate{frametitle continuation}{\texttt{[\insertcontinuationcount]}}
+
+% ---- Lists -------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% F2 (round-2): drop body itemize one step. Vogel/Iyer/Tanaka all flagged
+% ~11.5pt as the cause of content overflow. 10/13 reads cleanly at 4m
+% projection and gives multi-line items room to breathe.
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
+\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
+\newcommand{\subitem}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength\itemindent{15pt}%
+  \item
+  \setlength\itemindent{0pt}%
+}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- Graph paper background helper ------------------------------------
+%
+% Draws a faint graph-paper grid (1cm spacing) covering the full canvas,
+% using `paper2` as the grid color. Designed for title page, section
+% dividers, last slide. Light mode: 0.15pt warm grey on warm paper.
+% Dark mode: slightly bumped weight via the dark-tinted paper2 colour.
+\newcommand{\sato@graphpaper}[1][paper2]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[#1, line width=0.15pt, opacity=0.9]
+      ($(current page.south west)$) grid[step=1cm]
+      ($(current page.north east)$);
+  \end{tikzpicture}%
+}
+
+% Cobalt-tinted grid for section dividers. In dark mode the contrast
+% against deep ink is lower, so we lift the opacity slightly.
+\if@sato@dark
+  \newcommand{\sato@cobaltgrid}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[accent!28, line width=0.25pt]
+        ($(current page.south west)$) grid[step=1cm]
+        ($(current page.north east)$);
+    \end{tikzpicture}%
+  }
+\else
+  \newcommand{\sato@cobaltgrid}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[accent!18, line width=0.2pt]
+        ($(current page.south west)$) grid[step=1cm]
+        ($(current page.north east)$);
+    \end{tikzpicture}%
+  }
+\fi
+
+% 12mm cobalt block flush top-left at margin (title + last slide)
+\newcommand{\sato@cornerblock}[1][accent]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[#1] ($(current page.north west) + (8mm,-8mm)$)
+      rectangle ++(12mm,-12mm);
+  \end{tikzpicture}%
+}
+
+% ---- Host-only helper for QR captions ---------------------------------
+%
+% Strip "http(s)://" prefix and everything from the first "/" onward, so
+% "https://ifw-kiel.de/policy/ai-export-controls" prints as "ifw-kiel.de".
+% xstring macros are fragile inside beamer overlays — pre-compute the
+% host at \slidelink time and store the result in a plain macro, then
+% just typeset the stored value. Mirrors voss.sty / park.sty.
+\usepackage{xstring}
+\newcommand{\sato@hostvalue}{}
+\newcommand{\sato@compute@host}[1]{%
+  \begingroup
+    \StrBehind[1]{#1}{//}[\sato@tmp@afterproto]%
+    \IfStrEq{\sato@tmp@afterproto}{}{\def\sato@tmp@afterproto{#1}}{}%
+    \StrBefore{\sato@tmp@afterproto}{/}[\sato@tmp@host]%
+    \IfStrEq{\sato@tmp@host}{}%
+      {\xdef\sato@hostvalue{\sato@tmp@afterproto}}%
+      {\xdef\sato@hostvalue{\sato@tmp@host}}%
+  \endgroup
+}
+
+% ---- Tracking helper --------------------------------------------------
+%
+% \trackcaps{...} — uppercase + microtype letter-spacing for caps headers.
+% **This is the canonical pattern (F10 / round-2)**: any time we wrap a
+% beamer \insert* macro in \MakeUppercase, we route it through this
+% helper.
+%
+% Why: Beamer's \insertauthor / \insertinstitute / \inserttitle expand
+% into a token sequence that begins with \def\inst##1{...}\def\and{...}
+% glue. The current LaTeX2e kernel routes \MakeUppercase through expl3's
+% expandable \text_uppercase:n, which expands its argument and crashes
+% with `Use of \__text_expand_space:w doesn't match its definition` the
+% instant those \defs hit the expansion. studio.sty had this bug in
+% round-1 and crashed on any deck using `\institute{X \and Y}`.
+%
+% How: inside a local group we (1) swap each \insert<thing> for its
+% \beamer@short<thing> counterpart (which is a plain token list without
+% the \def glue) and (2) gobble \inst / \and / \thanks so any residue
+% expands to nothing or a space. Then \lsstyle\MakeUppercase runs on a
+% clean argument.
+%
+% This pattern is the model the other variants now adopt. If you ever
+% need to uppercase a new \insert* macro inside a header here, add it to
+% the \let list below — do NOT call \MakeUppercase{\insertX} directly.
+\providecommand{\trackcaps}[1]{%
+  \begingroup
+    \let\insertauthor\beamer@shortauthor
+    \let\insertinstitute\beamer@shortinstitute
+    \let\inserttitle\beamer@shorttitle
+    \let\inst\@gobble
+    \let\and\space
+    \let\thanks\@gobble
+    \lsstyle\MakeUppercase{#1}%
+  \endgroup
+}
+
+% ---- Title page -------------------------------------------------------
+
+% \sato@qrslot — variant-namespaced slot for the framed QR. Renamed from
+% \luhmann@qrslot (Schenk) so loading sato after the parent luhmann
+% package doesn't silently overwrite the parent's slot.
+%
+% Round-3: framed QR + host-only URL caption underneath, all stacked in a
+% vbox of fixed width 2.2cm. Width is the QR module (1.5cm) plus the 1pt
+% cobalt frame + 1.5mm inner sep on each side (~3.7mm total) plus a small
+% safety margin so microtype'd caption text never bleeds past the box.
+% The textblock that holds \sato@qrslot on title / last slide can then be
+% sized to this exact width and positioned with a known right-margin.
+\providecommand*{\insertslidelink}{}
+\newcommand{\sato@qrslot}{}
+\newcommand{\slidelink}[1]{%
+  \renewcommand*{\insertslidelink}{#1}%
+  \sato@compute@host{#1}%
+  \renewcommand{\sato@qrslot}{%
+    \vbox{%
+      \hbox{%
+        \begin{tikzpicture}
+          \node[draw=accent, line width=1pt, inner sep=1.5mm] (qr)
+            {\qrcode[height=1.5cm]{#1}};
+        \end{tikzpicture}%
+      }%
+      \vskip1mm
+      \hbox to 2.2cm{\hfil\fontsize{7pt}{8pt}\selectfont\color{ink60}%
+        \sato@hostvalue\hfil}%
+    }%
+  }%
+}
+
+% Title-page fonts. Title rendered manually with \displayitalic so we use
+% Beamer's font slots only for the smaller chrome.
+% F5 + sato-specific (round-2): title 44pt -> 32pt. The italic Garamond
+% display move still reads as the display move at the smaller size, and
+% leaves headroom under the cobalt corner block so the eyebrow institute
+% line doesn't crowd into the title's cap-height.
+\setbeamerfont{title}{size=\fontsize{32pt}{38pt}\selectfont}
+\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, shape=\itshape}
+\setbeamerfont{author}{size=\scriptsize}
+\setbeamerfont{date}{size=\scriptsize}
+\setbeamerfont{institute}{size=\scriptsize}
+
+% F5 (round-2): fixed 3-row grid for the title page — eyebrow / title +
+% rule + subtitle / author + date + QR — eliminates the floating-textblock
+% collision between subtitle and QR that round-1 flagged. Author/date row
+% and QR sit on the same baseline at 0.88\paperheight.
+\setbeamertemplate{title page}{%
+  % Background: graph paper + corner block
+  \sato@graphpaper%
+  \sato@cornerblock%
+  % Row 1: eyebrow institute, anchored to the upper third.
+  \vspace*{0.18\paperheight}%
+  \begin{flushleft}%
+    {\usebeamerfont{institute}\color{ink60}\trackcaps{\insertinstitute}\par}%
+    \vskip8mm
+    % Row 2a: italic Garamond title, then cobalt rule, then italic subtitle.
+    {\color{ink}\displayitalic{%
+       \fontsize{32pt}{38pt}\selectfont
+       \textls[-15]{\inserttitle}}\par}%
+    \vskip3mm
+    {\color{accent}\rule{6cm}{1.6pt}}\par
+    \vskip4mm
+    {\color{ink60}\fontsize{14pt}{18pt}\selectfont\itshape\insertsubtitle\par}%
+  \end{flushleft}%
+  % Row 3: author/date (left) + framed QR (right) — both anchored to the
+  % SAME y baseline (0.86\paperheight) so the QR can't drift up into the
+  % subtitle on long-title decks.
+  \begin{textblock*}{0.6\paperwidth}(8mm,0.86\paperheight)
+    {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+     \trackcaps{\insertauthor}\par}%
+    \vskip0.6mm
+    {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+     \trackcaps{\insertdate}\par}%
+  \end{textblock*}
+  % Round-3: framed QR + URL caption, anchored from the bottom-right via
+  % \dimexpr so the cobalt frame can't clip the right or bottom edge.
+  % Block is 2.2cm wide and ~25mm tall (QR 18.7mm + 1mm gap + caption).
+  % Anchored 10mm from right edge, 10mm from bottom edge.
+  \begin{textblock*}{2.2cm}(\dimexpr\paperwidth-10mm-2.2cm\relax,%
+                            \dimexpr\paperheight-10mm-25mm\relax)
+    \raggedright
+    \sato@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider slide --------------------------------------------
+%
+% Full-bleed cobalt graph-paper grid. Massive cobalt Inconsolata numeral
+% bleeding off the bottom-left corner — only top half visible. Section
+% title in EB Garamond italic to its right. 1.6pt × 4cm cobalt rule below.
+
+% Width of the section title text-block — gives a safe right margin so
+% multi-word titles ("Briefing closed", "Robustness checks") don't run
+% off the page. Tweak if you need to support longer titles.
+\newlength{\sato@sectiontitlewidth}
+\setlength{\sato@sectiontitlewidth}{0.78\paperwidth}
+
+\if@sato@sectionslide
+  \AtBeginSection[]{%
+    {\setbeamertemplate{footline}{}%
+     \begin{frame}[plain,noframenumbering]
+       % Cobalt graph paper background
+       \sato@cobaltgrid%
+       \begin{tikzpicture}[remember picture, overlay]
+         % Giant numeral, bleeding off bottom-left so only top half shows
+         \node[anchor=base west, text=accent,
+               font=\fontfamily{zi4}\fontseries{b}\fontsize{180pt}{180pt}\selectfont,
+               inner sep=0pt]
+           (num) at ($(current page.south west) + (8mm,-22mm)$)
+           {\ifnum\value{section}<10 0\fi\arabic{section}};
+         % Section title — italic EB Garamond, sitting to the right of
+         % the numeral at numeral cap height. Wrap via a minipage so the
+         % \fontfamily switch survives line-breaking (TikZ `text width`
+         % nodes eat spaces around font-switch macros). Long titles wrap
+         % rather than bleeding off the right edge.
+         % round-2: 56pt -> 44pt. The 180pt numeral stays as the
+         % deliberate display anchor; dropping the title size widens the
+         % visual gap between numeral cap height and title x-height,
+         % which actually strengthens the contrast Iris was going for.
+         % The baseline anchor stays at 38mm — that aligns the title
+         % baseline with the numeral cap top within ~1mm at 44pt.
+         \node[anchor=base west, text=ink, inner sep=0pt]
+           (title) at ($(current page.south west) + (0.30\paperwidth,38mm)$)
+           {\begin{minipage}[t]{\sato@sectiontitlewidth}\raggedright
+            \displayitalic{\fontsize{44pt}{48pt}\selectfont\insertsection}%
+            \end{minipage}};
+         % Cobalt rule below the title — anchored to the title's south west
+         % so it stays aligned even when the title wraps.
+         \draw[accent, line width=1.6pt]
+           ($(title.south west) + (0,-2mm)$) -- ++(4cm,0);
+       \end{tikzpicture}
+     \end{frame}}
+  }
+\fi
+
+\newcommand{\heading}[1]{\Huge\itshape\color{ink}\singlespacing #1}
+
+% ---- TOC ---------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\ttfamily\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\ttfamily\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\inserttocsection}%
+  }%
+}
+
+% ---- Footer / progress: dot strip -------------------------------------
+%
+% N dots across the bottom margin, capped at 24. Current frame's dot
+% filled cobalt at 2pt radius; all others ink20 at 1pt. Section name (caps,
+% tracked) to the left; `04 / 11` in mono to the right.
+%
+% When `\inserttotalframenumber > 24` we down-sample: dot i highlights
+% when the current frame falls in its chunk.
+%
+% round-2 (Schenk): the old version did two things wrong. (1) it called
+% \pgfmathtruncatemacro inside a \foreach inside a TikZ picture inside the
+% footer template — that runs at every shipout and is measurable
+% compile-time bloat on long decks. (2) it \edef'd \inserttotalframenumber
+% into a macro, but \inserttotalframenumber is \@arabic\c@... -shaped and
+% does not always survive \edef. Both are fixed by switching to \count
+% registers and \ifnum-based comparisons. The pgfmath ratio is replaced
+% by integer arithmetic on counters.
+
+\newcount\sato@total
+\newcount\sato@curr
+\newcount\sato@n
+\newcount\sato@i
+\newcount\sato@mapped
+
+\newcommand{\sato@dotstrip}{%
+  \begingroup
+  % Pull beamer's counters into local count registers — avoids the \edef
+  % expansion trap on \inserttotalframenumber.
+  \sato@total=\inserttotalframenumber\relax
+  \sato@curr=\insertframenumber\relax
+  % F8 / Schenk divide-by-zero guard: on first pass before .aux settles
+  % \inserttotalframenumber can be 0, which would crash the mapping
+  % arithmetic below. Bail to an empty strip in that case.
+  \ifnum\sato@total>0
+    \ifnum\sato@total>24 \sato@n=24 \else \sato@n=\sato@total \fi
+    \begin{tikzpicture}[baseline=0pt, y=0pt]
+      \sato@i=1
+      \loop\ifnum\sato@i<\numexpr\sato@n+1\relax
+        % Map dot index i -> frame index it represents:
+        %   mapped = round((i - 0.5) * total / n)
+        % Implemented as integer arithmetic: mapped = ((2i - 1) * total + n) / (2n)
+        \sato@mapped=\numexpr (2*\sato@i - 1) * \sato@total + \sato@n\relax
+        \divide\sato@mapped by \numexpr 2*\sato@n\relax
+        \ifnum\sato@mapped<1 \sato@mapped=1 \fi
+        \ifnum\sato@mapped=\sato@curr
+          \fill[accent] ({(\the\sato@i-1)*4pt}, 0) circle (2pt);
+        \else
+          \fill[ink20] ({(\the\sato@i-1)*4pt}, 0) circle (1pt);
+        \fi
+        \advance\sato@i by 1
+      \repeat
+    \end{tikzpicture}%
+  \fi
+  \endgroup
+}
+
+% F9 (round-2): \ifx\insertsection\@empty is the wrong test for "before
+% the first section" — \insertsection is a \beamer@section@min shim, not
+% literally \@empty, and is sometimes undefined on Beamer's first pass.
+% Use \value{section}>0 instead.
+\if@sato@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=2ex,leftskip=8mm,rightskip=10mm]{footline}%
+          {\fontsize{7.5pt}{9pt}\selectfont\color{ink60}%
+           \ifnum\value{section}>0 \trackcaps{\insertsection}\fi}%
+          \hfill%
+          \if@sato@progress
+            \raisebox{1pt}{\sato@dotstrip}%
+          \fi
+          \hfill%
+          {\fontsize{7.5pt}{9pt}\selectfont\ttfamily\color{ink60}%
+           \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
+           % F8 guard: on the first compile pass \inserttotalframenumber
+           % can be 0 before .aux settles — show `--' rather than `00'.
+           \ifnum\inserttotalframenumber>0
+             \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
+           \else --\fi}%
+        \end{beamercolorbox}%
+      }%
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Alert commands (semantic palette) --------------------------------
+
+% Standard alert (cobalt)
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{#2}}%
+  {\textcolor<#1>{accent}{#2}}%
+}
+
+% Positive (deeper green)
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
+  {\textcolor<#1>{pos}{#2}}%
+}
+
+% Negative (oxblood)
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
+  {\textcolor<#1>{neg}{#2}}%
+}
+
+% Neutral (slate blue)
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
+  {\textcolor<#1>{neu}{#2}}%
+}
+
+% ---- Figures & tables -------------------------------------------------
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% F7 (round-2): the inherited \renewcommand{\includegraphics}{\centering …}
+% leaks \par into TikZ nodes / tabular cells / minipages. Provide an
+% explicit \centerfig helper instead and leave \includegraphics alone so
+% it remains usable in TikZ \node{...} and pgfimage contexts.
+\newcommand{\centerfig}[2][]{\centering\includegraphics[#1]{#2}}
+
+% ---- Last slide -------------------------------------------------------
+%
+% Mirrors the title page composition: graph paper + cobalt corner block +
+% italic-serif title. The rule below is TERRACOTTA — the single permitted
+% use of accent2, signaling "the deck has closed".
+
+\newcommand{\lastslide}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \sato@graphpaper%
+     \sato@cornerblock%
+     \vspace*{0.18\paperheight}%
+     \begin{flushleft}%
+       {\usebeamerfont{institute}\color{ink60}%
+        \trackcaps{\insertinstitute}\par}%
+       \vskip10mm
+       % round-2: mirror the title slide at 32pt (was 44pt).
+       {\color{ink}\displayitalic{%
+          \fontsize{32pt}{38pt}\selectfont
+          \textls[-15]{\inserttitle}}\par}%
+       \vskip3mm
+       % Terracotta closer — the ONLY use of accent2 in the variant.
+       % Signals "the deck has closed". Do not introduce accent2 anywhere
+       % else in the package.
+       {\color{accent2}\rule{6cm}{1.6pt}}\par
+       \vskip6mm
+       {\fontsize{10pt}{14pt}\selectfont\color{ink60}%
+        \trackcaps{\insertauthor}\enspace\textperiodcentered\enspace%
+        \trackcaps{\insertdate}\par}%
+     \end{flushleft}%
+     \vfill
+     % Round-3: framed QR + URL caption, same safe geometry as the title
+     % page. Anchored 10mm from right edge, 10mm from bottom edge. The
+     % cobalt frame on the QR stays comfortably inside the canvas; the
+     % host-only caption sits underneath in ink60.
+     \begin{textblock*}{2.2cm}(\dimexpr\paperwidth-10mm-2.2cm\relax,%
+                               \dimexpr\paperheight-10mm-25mm\relax)
+       \raggedright
+       \sato@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+% ---- Pictogram shortcuts ----------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+% F6 (round-2): \flat is the kernel's musical-flat math symbol. We keep
+% the legacy text-mode arrow override but guard with \ifmmode so any user
+% writing $C\flat$ still gets the musical flat instead of a silent
+% right-arrow corruption. Renaming to \arrowflat would be cleaner but
+% would break every existing deck using \flat as the "becomes / flows-to"
+% arrow — guarding preserves the API.
+\let\sato@origflat\flat
+\renewcommand{\flat}{\ifmmode\sato@origflat\else\textrightarrow\,\fi}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}

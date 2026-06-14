@@ -1,0 +1,531 @@
+% studio.sty — luhmann.sty variant per "Studio" template (zarazhangrui).
+% Binary palette: warm off-white surface + near-black ink. Type-as-graphic-mass
+% display in a heavy condensed sans (ExtraBold OpenSans substituting for the
+% template's Barlow 900, which is not packaged for pdflatex on CTAN). IBM Plex
+% Mono for chrome / metadata. Em-dash bullets. Alternating-surface section
+% dividers — the "flip" is the signature move.
+%
+% Default: light surface (off-white). Pass [dark] to invert the *default* slide
+% canvas to near-black (the section-divider rhythm still alternates).
+% Engine: pdflatex.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{studio}[2026/06/13 v0.1 luhmann variant — Studio]
+
+% ---- Package options ---------------------------------------------------
+
+\newif\if@studio@dark\@studio@darkfalse
+\newif\if@studio@footer\@studio@footertrue
+\newif\if@studio@sectionslide\@studio@sectionslidetrue
+
+\DeclareOption{dark}{\@studio@darktrue}
+\DeclareOption{light}{\@studio@darkfalse}
+\DeclareOption{nofooter}{\@studio@footerfalse}
+\DeclareOption{nosectionslide}{\@studio@sectionslidefalse}
+\DeclareOption*{\PackageWarning{studio}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+% ---- Fonts -------------------------------------------------------------
+
+\usepackage[dvipsnames,table]{xcolor}
+\usefonttheme{professionalfonts}
+
+% Body sans — OpenSans is the pdflatex stand-in for Barlow. It carries an
+% ExtraBold weight (series=eb) which we use as the "black 900" display.
+\usepackage[default]{opensans}
+
+% Plex Mono for chrome (footer, lockup, numerals, eyebrows). Scaled down to
+% sit visually on OpenSans body x-height.
+\usepackage[scale=0.9]{plex-mono}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% textcase gives us \MakeTextUppercase, which handles \texttt{...} and
+% other robust commands inside \insertauthor etc without triggering the
+% LaTeX3 \__text_expand_space:w clash.
+\usepackage{textcase}
+
+% Weight axis helpers.
+% \textsb = semibold (sb = 600 in OpenSans).
+% \textblk = ExtraBold (eb), used for display titles, mimicking Barlow 900.
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\DeclareTextFontCommand{\textsb}{\sbseries}
+\DeclareRobustCommand{\blkseries}{\fontseries{eb}\selectfont}
+\DeclareTextFontCommand{\textblk}{\blkseries}
+
+% QR codes + absolute positioning + TikZ for the title-page lockup background
+\usepackage{qrcode}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% xparse for alert macros
+\usepackage{xparse}
+
+% xstring for the host-only URL helper (see \studio@compute@host below).
+\usepackage{xstring}
+
+% Math fonts (Euler family) — preserved from luhmann v2.0 lineage
+\usepackage{MnSymbol}
+\usepackage[cal=euler,bb=fourier]{mathalpha}
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
+\usepackage{bm}
+\usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
+\MTsetmathskips{y}{2mu}{0mu}
+\MTsetmathskips{j}{2mu}{0mu}
+
+% ---- Beamer base -------------------------------------------------------
+
+\usetheme{Boadilla}
+\usecolortheme[]{seagull}
+\setbeamercovered{transparent}
+\setbeamertemplate{navigation symbols}{}
+
+% ---- Palette -----------------------------------------------------------
+% Binary by design. `surface` = the default slide canvas; `accent` = the
+% "other" half of the binary (i.e. the color used for type on `surface` AND
+% for the canvas of section dividers — that's the alternation rhythm).
+
+\definecolor{offwhite}{HTML}{F5F2EC}   % warm off-white
+\definecolor{nearblack}{HTML}{1C1C1C}  % near-black
+
+\if@studio@dark
+  \colorlet{surface}{nearblack}
+  \colorlet{accent}{offwhite}
+\else
+  \colorlet{surface}{offwhite}
+  \colorlet{accent}{nearblack}
+\fi
+
+% Semantic ladder on top of the binary
+\colorlet{ink}{accent}
+\colorlet{ink70}{accent!70!surface}
+\colorlet{ink40}{accent!40!surface}
+\colorlet{ink20}{accent!20!surface}
+\colorlet{hairline}{accent!25!surface}  % 25% opacity per Studio spec
+
+% Semantic alert palette — sober tints picked to coexist with the binary.
+\definecolor{pos}{HTML}{4F7A4A}        % sober green
+\definecolor{neg}{HTML}{8B2E2E}        % oxblood
+\definecolor{neu}{HTML}{4A5A6B}        % slate
+
+% ---- Legacy color aliases (back-compat with older decks + the kitchen-sink
+%      example body, which references BielefeldGreen + ink / ink20 / ink60).
+\definecolor{BielefeldGreen}{RGB}{0,102,51}
+\colorlet{BlackGray}{accent}
+\colorlet{DarkGray}{ink70}
+\colorlet{LightGray}{ink20}
+\colorlet{ink60}{ink70}
+\colorlet{paper}{surface}
+
+% ---- Canvas + base colors ---------------------------------------------
+
+\setbeamercolor{background canvas}{bg=surface}
+\setbeamercolor{normal text}{fg=accent, bg=surface}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{subtitle}{fg=ink70}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{author}{fg=ink70}
+\setbeamercolor{date}{fg=ink70}
+\setbeamercolor{institute}{fg=ink70}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink70}
+\setbeamercolor{itemize subsubitem}{fg=ink70}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink70}
+\setbeamercolor{enumerate subsubitem}{fg=ink70}
+
+\setbeamercolor{block title}{fg=accent, bg=ink20}
+\setbeamercolor{block body}{fg=accent, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=accent}
+\setbeamercolor{section in toc shaded}{fg=ink70}
+
+\setbeamercolor{footline}{fg=ink70}
+\setbeamercolor{button}{fg=ink70, bg=surface}
+
+% ---- Spacing & microtype ----------------------------------------------
+
+\usepackage[onehalfspacing]{setspace}
+\usepackage{microtype}
+% Scoped to the body sans only — leaves captions, mono, and third-party fonts alone.
+\DisableLigatures[f]{encoding = *, family = OpenSans-TLF}
+
+% Tight Studio margins (~5% of paper width on a 16x9 / 160mm-wide slide).
+% F1: reserve a 14mm footer-safe zone at the bottom so body content cannot
+% overlap the foot rule.
+\setbeamersize{text margin left=10mm, text margin right=10mm}
+
+% ---- Tracking helper --------------------------------------------------
+%
+% \trackcaps{...} — uppercase + microtype letter-spacing for caps headers.
+% Beamer's \insertauthor / \insertinstitute expand into a sequence that
+% begins with \def\inst{...}\def\and{...}, which trips the LaTeX3
+% expandable \MakeUppercase (\__text_expand_space:w clash). We sidestep
+% the whole issue by mapping common beamer-insert macros to their
+% \beamer@short* counterparts inside a local group before applying
+% uppercase + microtype letter-spacing. F10 — ported from sato.sty.
+\providecommand{\trackcaps}[1]{%
+  \begingroup
+    \let\insertauthor\beamer@shortauthor
+    \let\insertinstitute\beamer@shortinstitute
+    \let\inserttitle\beamer@shorttitle
+    \let\inst\@gobble
+    \let\and\space
+    \let\thanks\@gobble
+    \MakeUppercase{#1}%
+  \endgroup
+}
+
+% ---- Frame title -------------------------------------------------------
+% Type-as-graphic-mass: Black weight, uppercase, tight tracking, big.
+% Sits flush against a 1pt hairline below it (Studio's ~25% opacity rule).
+% F3: 22pt -> 18pt. F4: top \vskip reduced from 4mm to 2mm.
+
+\setbeamerfont{frametitle}{series=\blkseries, size=\fontsize{18pt}{22pt}\selectfont}
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{%
+    \usebeamercolor[fg]{frametitle}%
+    \usebeamerfont{frametitle}%
+    \textls[-30]{\trackcaps{\insertframetitle}}%
+  }%
+  \vskip2mm
+  {\color{hairline}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+  \vskip4mm%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+% Em-dash bullets in accent — the signature Studio mark.
+
+\setbeamertemplate{itemize item}{{\color{accent}\blkseries\textemdash}}
+\setbeamertemplate{itemize subitem}{{\color{ink70}\textendash}}
+\setbeamertemplate{itemize subsubitem}{{\color{ink70}\textperiodcentered}}
+\setbeamertemplate{enumerate item}{\color{accent}\blkseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink70}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink70}\roman{enumiii}.}
+
+% F2: body / itemize at 10pt / 13pt leading — was effectively ~11.5pt and
+% overflowed content frames at 16:9.
+\setbeamerfont{normal text}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{9pt}{12pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{9pt}{12pt}\selectfont}
+
+\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.6em}}{\enditemize}
+\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.6em}}{\endenumerate}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[{\color{accent}\textemdash}]\setlength\itemindent{0pt}}
+\newcommand{\subitem}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength\itemindent{15pt}%
+  \item
+  \setlength\itemindent{0pt}%
+}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamerfont{block title}{series=\blkseries, size=\normalsize}
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- Host-only helper for the mono lockup -----------------------------
+%
+% Strip "http(s)://" prefix and everything from the first "/" onward, so
+% "https://ifw-kiel.de/policy/ai-export-controls" prints as "ifw-kiel.de".
+% xstring macros are non-robust and expand oddly inside beamer overlays —
+% pre-compute the host at \slidelink time and store the result in a plain
+% macro \studio@hostvalue, then typeset that wherever the host belongs.
+\newcommand{\studio@hostvalue}{}
+\newcommand{\studio@compute@host}[1]{%
+  \begingroup
+    \StrBehind[1]{#1}{//}[\studio@tmp@afterproto]%
+    \IfStrEq{\studio@tmp@afterproto}{}{\def\studio@tmp@afterproto{#1}}{}%
+    \StrBefore{\studio@tmp@afterproto}{/}[\studio@tmp@host]%
+    \IfStrEq{\studio@tmp@host}{}%
+      {\xdef\studio@hostvalue{\studio@tmp@afterproto}}%
+      {\xdef\studio@hostvalue{\studio@tmp@host}}%
+  \endgroup
+}
+
+% ---- Title page -------------------------------------------------------
+% Studio's hero: huge display headline filling the upper canvas; three-column
+% mono metadata footer at the bottom (left = institute · date, center =
+% host-only URL, right = author), separated by a 1px hairline above.
+
+\def\insertslidelink{}
+\newcommand{\studio@qrslot}{}
+\newcommand{\slidelink}[1]{%
+  \def\insertslidelink{#1}%
+  \studio@compute@host{#1}%
+  \renewcommand{\studio@qrslot}{%
+    \vbox{%
+      \hbox{\qrcode[height=1.2cm]{#1}}%
+      \vskip0.8mm
+      {\ttfamily\fontsize{6pt}{7pt}\selectfont\color{ink70} \studio@hostvalue}%
+    }%
+  }%
+}
+
+\setbeamerfont{title}{size=\fontsize{40pt}{44pt}\selectfont, series=\blkseries}
+\setbeamerfont{subtitle}{size=\fontsize{14pt}{18pt}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{date}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{institute}{size=\fontsize{8pt}{10pt}\selectfont}
+
+\setbeamertemplate{title page}{%
+  % Upper canvas: type-as-mass headline. Uppercase, Black, tight tracking,
+  % wraps in a wide block at the top-left. Baseline-skip enforced via \linespread.
+  \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,16mm)
+    \raggedright
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}%
+     \linespread{0.95}\selectfont
+     \textls[-40]{\trackcaps{\inserttitle}}\par}%
+  \end{textblock*}
+  %
+  % Bottom lockup: three-column mono metadata.
+  % left = institute · date, center = subtitle, right = author.
+  \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,\dimexpr\paperheight-18mm\relax)
+    {\color{hairline}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+  \end{textblock*}
+  \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,\dimexpr\paperheight-15mm\relax)
+    \ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink70}%
+    \hbox to \dimexpr\paperwidth-20mm\relax {%
+      \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+        \raggedright
+        \trackcaps{\insertinstitute}\\
+        \insertdate
+      \end{minipage}%
+      \hfil
+      \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+        \centering
+        \insertsubtitle
+      \end{minipage}%
+      \hfil
+      \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+        \raggedleft
+        \trackcaps{\insertauthor}
+      \end{minipage}%
+    }%
+  \end{textblock*}
+  % QR — tucked above the lockup, right side.
+  \begin{textblock*}{4cm}(\dimexpr\paperwidth-10mm-4cm\relax,\dimexpr\paperheight-10mm-2.4cm\relax)
+    \raggedleft
+    \studio@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider slide --------------------------------------------
+% The alternation rhythm. The default slide canvas is `surface`; the section
+% divider flips to the opposite — canvas painted `accent`, type painted
+% `surface`. 7.5vw uppercase Black with sparse layout.
+
+\if@studio@sectionslide
+  \AtBeginSection[]{%
+    {\setbeamercolor{background canvas}{bg=accent}%
+     \setbeamertemplate{footline}{}%
+     \begin{frame}[plain,noframenumbering]
+       % §nn mono prefix top-left (inverted color)
+       \begin{textblock*}{0.5\paperwidth}(10mm,14mm)
+         \raggedright
+         {\ttfamily\color{surface!60!accent}\fontsize{10pt}{12pt}\selectfont%
+          \S\,\ifnum\value{section}<10 0\fi\arabic{section}}
+       \end{textblock*}
+       % Big display title, vertically centered, inverted color.
+       % Section divider 48pt -> 40pt (still the alternation-rhythm headline;
+       % just less screamy at 4m projection).
+       \vfill
+       \begin{flushleft}
+         \hspace*{10mm}%
+         \parbox{\dimexpr\paperwidth-20mm\relax}{%
+           \color{surface}\blkseries\fontsize{40pt}{44pt}\selectfont
+           \linespread{0.95}\selectfont
+           \textls[-40]{\trackcaps{\insertsection}}\par}%
+       \end{flushleft}
+       \vfill
+       % 1px hairline + mono signature at the bottom (mirrors title-page chrome)
+       \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,\dimexpr\paperheight-10mm\relax)
+         {\color{surface!25!accent}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+         \vskip3mm
+         \hbox to \dimexpr\paperwidth-20mm\relax {%
+           \ttfamily\fontsize{8pt}{10pt}\selectfont\color{surface!70!accent}%
+           \trackcaps{\insertauthor}%
+           \hfil
+           {\S\,\ifnum\value{section}<10 0\fi\arabic{section}\,/\,
+            \trackcaps{\insertsection}}%
+           \hfil
+           \insertdate
+         }%
+       \end{textblock*}
+     \end{frame}}
+  }
+\fi
+
+% Legacy \heading — type-as-mass on the slide body.
+\providecommand{\heading}[1]{{\blkseries\fontsize{28pt}{32pt}\selectfont\color{accent}\textls[-30]{\trackcaps{#1}}}}
+
+% ---- TOC ---------------------------------------------------------------
+% Mono numerals + display section names.
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.8em{\ttfamily\color{accent}\small\,%
+      \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\blkseries\large\textls[-30]{\trackcaps{\inserttocsection}}}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.8em{\ttfamily\color{ink40}\small\,%
+      \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\blkseries\color{ink40}\large\textls[-30]{\trackcaps{\inserttocsection}}}%
+  }%
+}
+
+% ---- Footer ------------------------------------------------------------
+% Studio's "foot bar": 1px hairline above; left = mono section label,
+% right = mono nn / NN counter; both at 8pt Plex Mono.
+
+\if@studio@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      % Hairline above footer
+      \hbox to \paperwidth{%
+        \hspace*{10mm}%
+        {\color{hairline}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+        \hspace*{10mm}%
+      }%
+      \vskip0pt
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=10mm,rightskip=10mm]{footline}%
+          {\ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink70}%
+            % F9: \ifx\insertsection\@empty is unreliable pre-first-section;
+            % gate on the section counter instead.
+            \ifnum\value{section}>0 \trackcaps{\insertsection}\fi}%
+          \hfill%
+          {\ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink70}%
+            \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
+            % F8: defensive guard — single-pass compiles can see
+            % \inserttotalframenumber = 0.
+            \ifnum\inserttotalframenumber>0
+              \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
+            \else 00\fi}%
+        \end{beamercolorbox}%
+      }%
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Alert commands (semantic palette) --------------------------------
+% \al  = accent (the binary's "ink" — i.e. the high-contrast mark)
+% \alg = pos (sober green)
+% \alr = neg (oxblood)
+% \alb = neu (slate)
+
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{\textsb{#2}}}%
+  {\textcolor<#1>{accent}{\textsb{#2}}}%
+}
+
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
+  {\textcolor<#1>{pos}{#2}}%
+}
+
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
+  {\textcolor<#1>{neg}{#2}}%
+}
+
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
+  {\textcolor<#1>{neu}{#2}}%
+}
+
+\newcommand{\datum}[1]{{\ttfamily\color{accent}#1}}
+
+% ---- Figures & tables -------------------------------------------------
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink70}}
+
+% F7: Centered-graphics helper. We do NOT redefine \includegraphics —
+% silently injecting \centering breaks in tabular / minipage / TikZ. Use
+% \centergraphics explicitly when you want a centered figure.
+\let\luhmann@orig@includegraphics\includegraphics
+\newcommand{\centergraphics}[2][]{\centering\luhmann@orig@includegraphics[#1]{#2}}
+
+% ---- Last slide -------------------------------------------------------
+% Mirror of the title page composition but quieter — title in display Black
+% reduced to ~36pt, mono signature row at the bottom (institute · date / —
+% / author), 1px hairline above. No "thank you."
+
+\newcommand{\lastslide}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     % Upper-area headline at reduced display size.
+     \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,30mm)
+       \raggedright
+       {\blkseries\color{accent}\fontsize{30pt}{34pt}\selectfont
+        \linespread{0.95}\selectfont
+        \textls[-30]{\trackcaps{\inserttitle}}\par}
+     \end{textblock*}
+     % Bottom lockup hairline + three-column mono row
+     \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,\dimexpr\paperheight-18mm\relax)
+       {\color{hairline}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+     \end{textblock*}
+     \begin{textblock*}{\dimexpr\paperwidth-20mm\relax}(10mm,\dimexpr\paperheight-15mm\relax)
+       \ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink70}%
+       \hbox to \dimexpr\paperwidth-20mm\relax {%
+         \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+           \raggedright
+           \trackcaps{\insertinstitute}\\
+           \insertdate
+         \end{minipage}%
+         \hfil
+         \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+           \centering
+           ---
+         \end{minipage}%
+         \hfil
+         \begin{minipage}[t]{0.33\dimexpr\paperwidth-20mm\relax}
+           \raggedleft
+           \trackcaps{\insertauthor}
+         \end{minipage}%
+       }%
+     \end{textblock*}
+     % QR bottom-right above the lockup
+     \begin{textblock*}{4cm}(\dimexpr\paperwidth-10mm-4cm\relax,\dimexpr\paperheight-10mm-2.4cm\relax)
+       \raggedleft
+       \studio@qrslot
+     \end{textblock*}
+   \end{frame}}
+}
+
+% ---- Pictogram shortcuts ----------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+% F6: \flat is an amssymb math symbol — preserve it in math mode so we
+% don't silently clobber notation. In text mode it becomes the pictogram.
+\let\luhmann@mathflat\flat
+\renewcommand{\flat}{\ifmmode\luhmann@mathflat\else\textrightarrow\,\fi}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}

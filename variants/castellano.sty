@@ -1,0 +1,498 @@
+% castellano.sty — Apple/Editorial variant of luhmann.sty
+% Persona: Hana Castellano. Light mode default. pdflatex.
+%
+% Generous whitespace, calm hierarchy, one quiet accent (dust blue / iron).
+% Sentence case throughout. No small caps in chrome. No rules.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{castellano}[2026/06/13 v1.2 Castellano variant of luhmann]
+
+% ---- Package options ---------------------------------------------------
+
+\newif\if@cast@dark\@cast@darkfalse
+\newif\if@cast@chrome\@cast@chromefalse
+\newif\if@cast@sectionslide\@cast@sectionslidetrue
+
+\DeclareOption{dark}{\@cast@darktrue}
+\DeclareOption{light}{\@cast@darkfalse}
+\DeclareOption{chrome}{\@cast@chrometrue}
+\DeclareOption{nosectionslide}{\@cast@sectionslidefalse}
+\DeclareOption*{\PackageWarning{castellano}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+% ---- Fonts -------------------------------------------------------------
+
+\usepackage[dvipsnames]{xcolor}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+% Plex Sans: default \mdseries -> regular; \bfseries -> semibold.
+% We expose \lseries (light) and \sbseries (semibold) explicitly so we
+% can switch series without fighting beamer's font theme.
+\usepackage[semibold]{plex-sans}
+\usepackage{plex-mono}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{url}
+
+% Explicit series-switching commands. These rely on the T1 Plex Sans
+% font shapes declared in T1plxSans-TLF.fd (l, el, m, sb, b are all
+% available). \DeclareRobustCommand survives beamer's overlay machinery.
+\DeclareRobustCommand{\lseries}{\fontseries{l}\selectfont}
+\DeclareRobustCommand{\elseries}{\fontseries{el}\selectfont}
+\DeclareRobustCommand{\mseries}{\fontseries{m}\selectfont}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\DeclareTextFontCommand{\textl}{\lseries}
+\DeclareTextFontCommand{\textsb}{\sbseries}
+
+% QR codes + absolute positioning
+\usepackage{qrcode}
+\usepackage[absolute,overlay]{textpos}
+
+% xparse for alert macros
+\usepackage{xparse}
+
+% Math fonts (Euler family) — kept
+\usepackage{MnSymbol}
+\usepackage[cal=euler,bb=fourier]{mathalpha}
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
+\usepackage{bm}
+\usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
+\MTsetmathskips{y}{2mu}{0mu}
+\MTsetmathskips{j}{2mu}{0mu}
+
+% ---- Beamer base -------------------------------------------------------
+
+\usetheme{Boadilla}
+\usecolortheme[]{seagull}
+\setbeamercovered{transparent}
+\setbeamertemplate{navigation symbols}{}
+
+% ---- Palette -----------------------------------------------------------
+
+\if@cast@dark
+  \definecolor{paper}{RGB}{20,21,23}
+  \definecolor{ink}{RGB}{236,234,228}
+  \definecolor{ink60}{RGB}{158,156,150}
+  \definecolor{ink20}{RGB}{58,58,62}
+  \definecolor{accent}{RGB}{132,158,184}
+  \definecolor{pos}{RGB}{136,172,144}
+  \definecolor{neg}{RGB}{204,138,124}
+\else
+  \definecolor{paper}{RGB}{252,251,247}
+  \definecolor{ink}{RGB}{34,34,38}
+  \definecolor{ink60}{RGB}{120,120,124}
+  \definecolor{ink20}{RGB}{220,218,212}
+  \definecolor{accent}{RGB}{74,96,118}
+  \definecolor{pos}{RGB}{82,116,92}
+  \definecolor{neg}{RGB}{168,96,84}
+\fi
+\colorlet{neu}{ink60}
+
+% Backwards-compat aliases (legacy TikZ / user code)
+\colorlet{BielefeldGreen}{accent}
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Canvas + base colors ---------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=ink60}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=ink60}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+% ---- Spacing & microtype ----------------------------------------------
+
+\usepackage[onehalfspacing]{setspace}
+\usepackage{microtype}
+% Disable f-ligatures globally — Plex Sans's ff/fi/fl/ffi/ffl ligatures
+% are stylistically too "branded" for the editorial calm Hana wants.
+% (Round-2 schenk caveat: this is unscoped and will also affect captions
+% and any third-party fonts; accepted here as a deliberate stylistic
+% choice for the variant. Re-enable per-context with \UseLigatures if a
+% downstream font needs them.)
+\DisableLigatures[f]{encoding = *, family = * }
+
+% Margins — generous 14mm on each side. Beamer's \setbeamersize only
+% exposes left/right; the vertical "safe zones" are produced by the
+% frametitle template (top inset) and the footline template (bottom
+% inset, see the \vskip6mm reserve in the no-chrome footer below).
+% Round-2 review F1: that bottom \vskip is the footer-safe band that
+% prevents body content from physically overlapping the page number.
+\setbeamersize{text margin left=14mm, text margin right=14mm}
+
+% ---- Frame title -------------------------------------------------------
+% Round-2 F3+F4 (tanaka/iyer/vogel/marchetti consensus): titles were one
+% step too large AND one step too far from the top trim. Dropped from
+% 22pt → 18pt (Plex Sans medium reads cleanly at 4m projection at this
+% size). Leading vskip 6mm → 2mm, trailing 8mm → 4mm — saves 8mm of
+% vertical budget per content slide, which is what frames 04/05 needed
+% to stop colliding with the footer.
+
+\setbeamerfont{frametitle}{series=\mdseries, size=\fontsize{18pt}{22pt}\selectfont}
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{\textls[-10]{\insertframetitle}}%
+  \vskip4mm%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{ink60}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{ink60}\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% Round-2 F2: body type is one step too large across all variants. Drop the
+% normal text to 10pt/13pt (vogel/iyer/tanaka consensus). Itemize inherits.
+\setbeamerfont{normal text}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{9pt}{12pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{9pt}{12pt}\selectfont}
+
+\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
+\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
+\newcommand{\subitem}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength\itemindent{15pt}%
+  \item
+  \setlength\itemindent{0pt}%
+}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamerfont{block title}{series=\bfseries, size=\normalsize}
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- Title page -------------------------------------------------------
+
+\def\insertslidelink{}
+\newcommand{\castellano@qrslot}{}
+\newcommand{\slidelink}[1]{%
+  \def\insertslidelink{#1}%
+  \renewcommand{\castellano@qrslot}{%
+    \hbox{\qrcode[height=1.2cm]{#1}}%
+  }%
+}
+
+% Title page typography.
+%
+% Title: 40pt light. Round-2 review dropped this from 56pt → 40pt
+% (vogel/marchetti/tanaka consensus: "Marketing huge" → "Marketing
+% readable" at 13cm content width). Rendered through a 0.82\paperwidth
+% \parbox with \raggedright so a long title wraps to two lines instead
+% of running off the right margin; the font is selected via the
+% \lseries macro rather than via series= in the \setbeamerfont spec
+% (beamer's font theme silently dropped the latter and fell back to
+% Computer Modern at regular weight, which is wider than Plex Sans
+% Light).
+\setbeamerfont{title}{size=\fontsize{40pt}{46pt}\selectfont}
+\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{10pt}{12pt}\selectfont, series=\mdseries}
+\setbeamerfont{date}{size=\fontsize{10pt}{12pt}\selectfont, series=\mdseries}
+\setbeamerfont{institute}{size=\fontsize{7pt}{9pt}\selectfont, series=\mdseries}
+
+% Eyebrow helper. We avoid \MakeUppercase{\insertinstitute...} because
+% Beamer's \insertinstitute contains \def tokens that confuse the modern
+% L3-based \MakeUppercase. Instead we use small caps (Plex Sans ships
+% true small caps) with microtype letterspacing — visually equivalent
+% to the uppercased eyebrow per Hana's spec, and small caps are
+% explicitly allowed for "a tiny eyebrow".
+%
+% Round-2 schenk note: \textls[200]{...} requires the active font to
+% advertise tracking-enabled shapes; Plex Sans does not always carry
+% the relevant FD entries, which can cause microtype to silently drop
+% the letterspacing and emit a warning. Wrap in \microtypecontext to
+% force tracking on for this token, and in \begingroup so the change
+% does not leak.
+\newcommand{\castellano@eyebrow}[2]{%
+  \begingroup
+    \microtypecontext{tracking=true}%
+    \textls[200]{\scshape #1\enspace\textperiodcentered\enspace #2}%
+  \endgroup
+}
+
+% Title page.
+%
+% Round-2 redesign (vogel/marchetti consensus, F5): the previous layout
+% floated subtitle and author at fixed offsets independent of how many
+% lines the title wrapped to. The title at 44pt + 50pt leading, two
+% lines, started at 28mm and ended around 78mm — directly on top of
+% the author block anchored at 76mm. The visible result was "options"
+% over-striking "Julian Hinz" in castellano-01.
+%
+% Fix: a fixed THREE-ROW GRID on the 90mm canvas, with each row given
+% a guaranteed band and the QR locked to a corner that cannot intrude.
+% No row's content can ever spill into another row's band.
+%
+%   Row 1  eyebrow band     y = 12mm           (institute · date, 7pt sc)
+%   Row 2  title+subtitle   y = 24..68mm       (44mm band; title top-aligned,
+%                                               subtitle bottom-aligned, gap absorbs wrap)
+%   Row 3  author+QR        y = 76..86mm       (10pt author left, QR right)
+%
+% Title is anchored at the top of the band (y=24), parboxed at 82%
+% paperwidth, so 1–2 line wraps grow downward inside the band. Subtitle
+% is anchored at the BOTTOM of the same band ([0,1] anchor at y=68) so
+% it never moves regardless of title wrap depth. Paper is 16x9cm =
+% 160x90mm; aspectratio=169.
+\setbeamertemplate{title page}{%
+  \vbox{}%
+  % Row 1 — eyebrow.
+  \begin{textblock*}{\dimexpr\paperwidth-28mm\relax}(14mm,12mm)
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\selectfont
+     \castellano@eyebrow{\insertinstitute}{\insertdate}}%
+  \end{textblock*}
+  % Row 2a — title, top-anchored at y=24mm. Parbox at 82% paperwidth
+  % so long titles wrap to two lines cleanly within the row 2 band.
+  \begin{textblock*}{0.82\paperwidth}(14mm,24mm)
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\lseries%
+      \raggedright\textls[-20]{\inserttitle}\par}%
+  \end{textblock*}
+  % Row 2b — subtitle, BOTTOM-anchored at y=68mm via [0,1] anchor.
+  % Independent of title wrap depth, so subtitle never collides with
+  % the author row below.
+  \begin{textblock*}{0.82\paperwidth}[0,1](14mm,68mm)
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}%
+      \raggedright\insertsubtitle\par}%
+  \end{textblock*}
+  % Row 3a — author, anchored at y=78mm (8mm above bottom edge), left.
+  \begin{textblock*}{0.6\paperwidth}(14mm,78mm)
+    {\usebeamerfont{author}\color{ink60}\insertauthor}%
+  \end{textblock*}
+  % Row 3b — QR, anchored top-left. Paper is 160x90mm. QR is 12mm square.
+  % Top-left at (140mm, 70mm) → bottom-right at (152mm, 82mm), giving
+  % an 8mm margin from the right edge and 8mm from the bottom edge.
+  % We avoid the [1,1] anchor pattern because textpos sometimes measures
+  % the textblock height as the bare \hbox height (no depth), placing the
+  % QR's baseline AT the anchor y-coordinate and pushing the rendered
+  % glyph below the canvas.
+  \begin{textblock*}{2cm}(140mm,70mm)
+    \castellano@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider slide --------------------------------------------
+
+\if@cast@sectionslide
+  \AtBeginSection[]{%
+    {\setbeamertemplate{footline}{}%
+     \begin{frame}[plain,noframenumbering]
+       \vfill
+       % Beamer plain frames keep the 14mm text margin (set above via
+       % \setbeamersize), so we do NOT add another \hspace*{14mm}.
+       % The natural left edge is already 14mm in.
+       \begin{flushleft}
+         % Eyebrow: SECTION 02 at 8pt ink60 +200 tracking. The {...}
+         % wrapping confines \SetTracking to this group (round-2 janků
+         % noted the risk of leakage; the existing braces handle it
+         % but \begingroup makes the intent explicit).
+         \begingroup
+           \color{ink60}\fontsize{8pt}{10pt}\selectfont
+           \microtypecontext{tracking=true}%
+           \SetTracking{encoding=*}{200}\lsstyle
+           \MakeUppercase{section\enspace\@arabic\c@section}\par
+         \endgroup
+         \vskip2em
+         % Section title at 60pt light, sentence case, parboxed so
+         % long section names wrap rather than overflow.
+         {\color{ink}\fontsize{60pt}{66pt}\selectfont\lseries%
+           \parbox[t]{\textwidth}{\raggedright%
+             \textls[-30]{\insertsection}}\par}%
+       \end{flushleft}
+       \vfill
+     \end{frame}}
+  }
+\fi
+
+% Legacy \heading kept as a quieter no-op alias
+\newcommand{\heading}[1]{{\Huge\lseries\color{ink}\singlespacing #1}}
+
+% ---- TOC ---------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink60}\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\inserttocsection}%
+  }%
+}
+
+% ---- Footer ------------------------------------------------------------
+% Default: page number only, bottom-right, 7pt ink60, 8mm/6mm inset.
+% [chrome] option: restores section + progress bar.
+
+\if@cast@chrome
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=14mm,rightskip=14mm]{footline}%
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertsection}%
+          \hfill%
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip2pt
+      % Round-2 F8 (schenk/janků/tanaka): guard against the first-pass
+      % divide-by-zero. \inserttotalframenumber is 0 before .aux is
+      % written; \dimexpr ... / 0 \relax aborts compilation. The
+      % \ifnum guard substitutes a 0pt rule on the first pass; the
+      % .aux from that pass populates the counter for pass 2.
+      \hbox to \paperwidth{%
+        {\color{accent}%
+         \ifnum\inserttotalframenumber>0
+           \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.4pt}%
+         \else
+           \rule{0pt}{0.4pt}%
+         \fi}%
+        \hfill%
+      }%
+    \fi
+  }
+\else
+  % Round-2 F1 (tanaka/marchetti): the no-chrome footer reserves a
+  % footer-safe band so body content cannot physically overlap the
+  % page-number line. Beamer measures the rendered height of the
+  % footline template and treats that height as off-limits to body
+  % content — so we wrap the page-number hbox in a fixed-height vbox
+  % whose total height is ~14mm. The page number sits at the top of
+  % that box (8mm above the page bottom edge); the lower 6mm is pure
+  % safe-zone padding.
+  % Round-2 F1 (tanaka/marchetti): footline reserves a ~10mm safe band
+  % at the bottom of the canvas. We use beamer's standard
+  % beamercolorbox idiom with an explicit height and depth — beamer
+  % measures ht+dp of the rendered footline and subtracts it from the
+  % body text area, which the bare \vbox{...} approach does not
+  % reliably trigger.
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=6mm,rightskip=8mm]{footline}%
+          \hfill
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertframenumber}%
+        \end{beamercolorbox}%
+      }%
+    \fi
+  }
+\fi
+
+% ---- Alert commands ----------------------------------------------------
+
+% \al — accent (iron)
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{#2}}%
+  {\textcolor<#1>{accent}{#2}}%
+}
+
+% \alg — sage (positive)
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
+  {\textcolor<#1>{pos}{#2}}%
+}
+
+% \alr — clay (negative)
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
+  {\textcolor<#1>{neg}{#2}}%
+}
+
+% \alb — collapses to ink60 (secondary text)
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
+  {\textcolor<#1>{neu}{#2}}%
+}
+
+% ---- Figures & tables -------------------------------------------------
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{labelsep=period, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% Round-2 F7 (schenk/janků): redefining \includegraphics to inject
+% \centering breaks inside tabular / minipage / TikZ nodes (the
+% \centering changes the current paragraph's alignment, which is
+% illegal in those contexts). Expose \centergraphics as the
+% intent-revealing wrapper instead; callers who want centering use it
+% explicitly, and \includegraphics keeps its standard semantics.
+\newcommand{\centergraphics}[2][]{%
+  \begingroup\centering\includegraphics[#1]{#2}\par\endgroup
+}
+
+% ---- Last slide -------------------------------------------------------
+% Single line, vertically centered, left-anchored at 14mm:
+% title in 22pt ink60 medium sentence case; one line below 10pt ink60
+% "Thank you · <author>". QR bottom-right.
+
+\newcommand{\lastslide}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     % Plain frames retain the 14mm text margin; no extra \hspace* needed.
+     \begin{flushleft}
+       {\color{ink60}\fontsize{22pt}{26pt}\selectfont\mdseries%
+         \parbox[t]{\textwidth}{\raggedright%
+           \textls[-10]{\inserttitle}}\par}%
+       \vskip1em
+       {\color{ink60}\fontsize{10pt}{12pt}\selectfont%
+         Thank you\enspace\textperiodcentered\enspace\insertauthor\par}%
+     \end{flushleft}
+     \vfill
+     % QR top-left at (140mm, 70mm) → 8mm margin from right and bottom.
+     \begin{textblock*}{2cm}(140mm,70mm)
+       \castellano@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+% ---- Pictogram shortcuts ----------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+% Round-2 F6 (schenk/janků): \flat is an amssymb math symbol. Guard with
+% \ifmmode so the renamed text glyph only triggers in text mode and the
+% music-theory flat keeps working inside math.
+\let\castellano@mathflat\flat
+\renewcommand{\flat}{\ifmmode\castellano@mathflat\else\textrightarrow\,\fi}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}

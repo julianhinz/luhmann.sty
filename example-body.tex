@@ -5,12 +5,12 @@
 \usepackage{booktabs}
 \usetikzlibrary{positioning, arrows.meta, decorations.pathmorphing}
 
-\title{secret gadget program}
-\subtitle{q branch briefing}
-\author{james bond \texttt{007}}
-\institute{Her Majesty's Secret Service}
-\date{\today}
-\slidelink{https://mi6.gov.uk/briefings/gadgets}
+\title{controlling the compute frontier}
+\subtitle{us export controls on ai and the eu's policy options}
+\author{Julian Hinz}
+\institute{Kiel Institute for the World Economy}
+\date{June 13, 2026}
+\slidelink{https://ifw-kiel.de/policy/ai-export-controls}
 
 \begin{document}
 
@@ -23,111 +23,148 @@
     \tableofcontents
 \end{frame}
 
-% ---- 3. Section: Situation ---------------------------------------------
-\section{Situation}
+% ---- 3. Section: US controls -------------------------------------------
+\section{US controls}
 
 % ---- 4. Plain itemize slide --------------------------------------------
 \begin{frame}
-    \frametitle{mission status}
+    \frametitle{the state of play}
 
     \begin{itemize}
-    \item \textsb{Readiness level:} \al{greenlighted}
-    \item \textsb{Mission risk:} \alr{elevated}
-    \item \textsb{Backup protocol:} \alb{in testing phase}
+    \item \textsb{AI Diffusion Framework:} \al{three-tier} country grouping
+    \item \textsb{Compute threshold:} weights above \al{$10^{26}$ FLOP} require a license
+    \item \textsb{HBM and accelerators:} \alr{Foreign Direct Product Rule} extended in 2025
+    \item \textsb{Validated End-User route:} \alb{narrow, bilateral, case-by-case}
     \end{itemize}
 
     \vspace{1em}
 
     \begin{wideitemize}
-    \item \textsb{Active field agents:} 5
-    \item \textsb{Undetected anomalies:} 2
-    \item \textsb{Next sync with HQ:} \texttt{Friday 0700}
+    \item \textsb{Tier 1 partners:} 18 jurisdictions (incl.\ DE, FR, NL)
+    \item \textsb{Tier 2 quota states:} 120+ countries with compute caps
+    \item \textsb{Tier 3 (denied):} CN, RU, IR, KP --- effective embargo
     \end{wideitemize}
 \end{frame}
 
-% ---- 5. Two-column: left text, right image -----------------------------
+% ---- 5. Two-column: left text, right TikZ tier map ---------------------
 \begin{frame}
-    \frametitle{theatre of operations}
+    \frametitle{the tiered geography of compute}
     \begin{columns}[T]
     \begin{column}{0.52\textwidth}
         \vspace{0.4em}
-        Reports place the target at a private airfield outside
-        Monte Carlo. Surveillance suggests a window of
-        \al{72 hours} before the asset is moved.
+        BIS sorts the world into three buckets. EU member states sit in
+        Tier 1, but cloud providers serving Tier 2 customers face
+        \al{per-country compute caps} of roughly
+        \texttt{50{,}000 H100-equivalents}.
 
         \begin{wideitemize}
-        \item Local contacts: \texttt{2}
-        \item Extraction routes: \texttt{3}
-        \item Friendly assets in theatre: \al{Felix Leiter}
+        \item Tier 1: license-free, reciprocity expected
+        \item Tier 2: quotas, end-use monitoring
+        \item Tier 3: \alr{denial presumption}
         \end{wideitemize}
 
-        \then\ Recommend \al{Mediterranean deployment}.
+        \then\ EU exposure runs through \al{re-export} and \al{cloud access}.
     \end{column}
     \begin{column}{0.44\textwidth}
         \begin{tikzpicture}[scale=0.95]
-        % stylised map placeholder
+        % world-sketch placeholder grid
         \draw[ink20, thin] (0,0) rectangle (6,4);
         \draw[ink20, very thin] (0,0) grid[step=0.5] (6,4);
-        \node[ink60, font=\scriptsize\scshape, anchor=north west] at (0.15,3.85) {mediterranean theatre};
-        \draw[accent, thick] (1.2,2.6) circle (0.25);
-        \node[accent, font=\scriptsize, below=2pt] at (1.2,2.35) {MC};
-        \draw[ink60, thick, decorate, decoration={snake, amplitude=1pt, segment length=6pt}]
-            (1.2,2.6) -- (3.6,1.4);
-        \draw[ink60] (3.6,1.4) circle (0.18);
-        \node[ink60, font=\scriptsize, below=2pt] at (3.6,1.15) {Cap d'Antibes};
+        \node[ink60, font=\scriptsize\scshape, anchor=north west]
+            at (0.15,3.85) {tiered compute access};
+
+        % Tier 1 (accent) -- US, EU, JP, KR, UK, AU
+        \foreach \p in {(1.0,3.0), (2.6,3.1), (2.8,2.9), (4.5,2.7), (5.0,1.0), (2.7,3.3)} {
+            \fill[accent] \p circle (0.13);
+        }
+        % Tier 2 (ink60) -- LatAm, MENA, SEA, India
+        \foreach \p in {(1.4,1.6), (1.6,1.2), (3.2,2.0), (3.6,1.6), (4.0,2.3), (4.3,1.8), (4.7,2.0)} {
+            \fill[ink60] \p circle (0.11);
+        }
+        % Tier 3 (ink) -- CN, RU, IR, KP
+        \foreach \p in {(4.6,3.0), (3.8,3.2), (3.4,2.6), (4.8,2.5)} {
+            \fill[ink] \p circle (0.13);
+        }
+
+        % legend
+        \fill[accent] (0.25,0.55) circle (0.09);
+        \node[ink, font=\scriptsize, right] at (0.4,0.55) {tier 1};
+        \fill[ink60] (1.6,0.55) circle (0.09);
+        \node[ink, font=\scriptsize, right] at (1.75,0.55) {tier 2};
+        \fill[ink] (2.9,0.55) circle (0.09);
+        \node[ink, font=\scriptsize, right] at (3.05,0.55) {tier 3};
         \end{tikzpicture}
     \end{column}
     \end{columns}
 \end{frame}
 
-% ---- 6. Section: Inventory ---------------------------------------------
-\section{Inventory}
+% ---- 6. Section: EU options --------------------------------------------
+\section{EU options}
 
 % ---- 7. Table slide ----------------------------------------------------
 \begin{frame}
-    \frametitle{gadget deployment matrix}
+    \frametitle{four paths, four trade-offs}
 
     \vspace{0.5em}
-    \begin{tabular}{@{}lll@{}}
+    \begin{tabular}{@{}llll@{}}
     \toprule
-    \textsc{gadget} & \textsc{function} & \textsc{status} \\
+    \textsc{option} & \textsc{security} & \textsc{autonomy} & \textsc{cost} \\
     \midrule
-    DB12 & Off-road assault vehicle & \al{Operational} \\
-    Omega Seamaster & EMP + decryptor & \alr{Faulty} \\
-    Pen communicator & Long-range voice & \al{Operational} \\
-    Cufflinks & Controlled detonation & \alb{Pending approval} \\
-    Jetpack Mk II & Urban extraction & \alr{Unstable at altitude} \\
+    Mirror US controls & \al{high} & \alr{low} & \al{low} \\
+    Parallel EU regime (Reg.\ 2021/821) & \al{high} & \al{high} & \alr{high} \\
+    G7 / OECD coordination & \alb{medium} & \alb{medium} & \alb{medium} \\
+    Domestic compute build-out & \alb{medium} & \al{high} & \alr{very high} \\
+    Status quo (AI Act + GPAI Code) & \alr{low} & \alb{medium} & \al{low} \\
     \bottomrule
     \end{tabular}
+
+    \vspace{0.8em}
+    \then\ No single option dominates. Hybrid bets are likely.
 \end{frame}
 
 % ---- 8. TikZ schematic slide -------------------------------------------
 \begin{frame}
-    \frametitle{schematic: pen communicator}
+    \frametitle{the export-control cascade}
 
     \vspace{1em}
     \centering
-    \scalebox{1.4}{%
-    \begin{tikzpicture}[every node/.style={font=\small}]
-    % Pen body
-    \draw[thick, ink] (0,0) rectangle (5,0.7);
-    % Sections
-    \draw[dashed, ink20] (1.2,0) -- (1.2,0.7);
-    \draw[dashed, ink20] (3.8,0) -- (3.8,0.7);
+    \scalebox{1.0}{%
+    \begin{tikzpicture}[
+        every node/.style={font=\small},
+        stage/.style={draw=ink, thick, rounded corners=2pt,
+            minimum width=2.4cm, minimum height=1.0cm, align=center},
+        gate/.style={draw=accent, very thick, rounded corners=2pt,
+            minimum width=1.6cm, minimum height=0.7cm, align=center,
+            font=\scriptsize\scshape},
+        arr/.style={-{Latex[length=2.5mm]}, thick, ink}
+    ]
+    % Top row: pipeline
+    \node[stage] (chip) at (0,0) {fabs \\ \scriptsize TSMC, Samsung};
+    \node[stage] (gpu) at (3.5,0) {accelerators \\ \scriptsize H100, B200};
+    \node[stage] (model) at (7.0,0) {frontier model \\ \scriptsize $>10^{26}$ FLOP};
+    \node[stage] (deploy) at (10.5,0) {deployment \\ \scriptsize cloud, on-prem};
 
-    % Labels
-    \node[below, ink] at (0.6,0) {Ink chamber};
-    \node[below, ink] at (2.5,0) {Voice mic};
-    \node[below, ink] at (4.4,0) {Antenna};
+    \draw[arr] (chip) -- (gpu);
+    \draw[arr] (gpu) -- (model);
+    \draw[arr] (model) -- (deploy);
 
-    % Signal waves
-    \foreach \i in {0.1, 0.2, 0.3} {
-        \draw[->, thick, ink] (5,0.35) -- ++(0.5+\i,0.2);
-        \draw[->, thick, ink] (5,0.35) -- ++(0.5+\i,-0.2);
-    }
-    \draw[->, ultra thick, accent] (5,0.35) -- ++(1.3,0);
-    \node[right, ink] at (6.5,0.35) {Encrypted signal};
+    % Bottom row: gates
+    \node[gate] (g1) at (1.75,-2.0) {FDPR};
+    \node[gate] (g2) at (5.25,-2.0) {HBM cap};
+    \node[gate] (g3) at (8.75,-2.0) {weights rule};
+
+    \draw[arr, accent] (g1) -- (1.75,-0.6);
+    \draw[arr, accent] (g2) -- (5.25,-0.6);
+    \draw[arr, accent] (g3) -- (8.75,-0.6);
+
+    % EU exposure callout
+    \node[ink60, font=\scriptsize\scshape, align=center]
+        at (10.5,-2.0) {EU touchpoint: \\ re-export + cloud};
+    \draw[ink60, dashed, thick] (10.5,-1.5) -- (10.5,-0.6);
     \end{tikzpicture}}
+
+    \vspace{0.5em}
+    {\footnotesize Each \textsc{gate} is a discretionary licensing checkpoint.}
 \end{frame}
 
 % ---- 9. Fullscreen image slide -----------------------------------------
@@ -139,18 +176,18 @@
     }
     \node[paper, font=\Huge\scshape, anchor=south west, inner sep=0pt]
         at ([shift={(8mm,12mm)}]current page.south west)
-        {operation kingfisher};
+        {europe's compute frontier};
     \node[anchor=south west, inner sep=0pt]
         at ([shift={(8mm,9mm)}]current page.south west)
         {\color{accent}\rule{3cm}{0.8pt}};
     \node[ink60, font=\small\scshape, anchor=south west, inner sep=0pt]
         at ([shift={(8mm,5mm)}]current page.south west)
-        {mediterranean, 0300 hours};
+        {brussels, june 2026};
     \end{tikzpicture}
 \end{frame}
 
-% ---- 10. Section: Briefing closed --------------------------------------
-\section{Briefing closed}
+% ---- 10. Section: Outlook ----------------------------------------------
+\section{Outlook}
 
 % ---- 11. Last slide ----------------------------------------------------
 \lastslide

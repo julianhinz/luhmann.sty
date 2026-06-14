@@ -179,6 +179,40 @@ All packages are standard CTAN / TeX Live components.
 
 ---
 
+## Experimental variants (v3.0-rc)
+
+A multi-theme experimental track lives in [`variants/`](variants/). Seven
+sibling Beamer themes — each a complete redesign in a distinct visual
+language — were generated from a 5-persona design panel (Linear/Cursor,
+Anthropic/Claude, Stripe/Notion, Apple/Editorial, Arc/Raycast) plus a
+Studio binary palette and a Classic v1-evolution. Each is loaded
+standalone for now:
+
+```latex
+\usepackage{classic}     % v1 evolution: BielefeldGreen + Source Sans Pro + scshape
+\usepackage{voss}        % Linear/Cursor: dark-default, cobalt, Inter + left rail
+\usepackage{park}        % Anthropic/Claude: cream + terra cotta + EB Garamond italic
+\usepackage{kim}         % Stripe/Notion: off-white + Quiet Indigo, sentence case
+\usepackage{castellano}  % Apple Marketing: dust blue + Plex Sans + no chrome
+\usepackage{sato}        % Arc/Raycast: cobalt + graph paper + italic display + dot strip
+\usepackage{studio}      % Studio: binary off-white + near-black + alternation rhythm
+```
+
+Each variant supports a `[dark]` package option (Voss is dark-default
+and exposes `[light]` instead). Each renders the same 11-slide
+kitchen-sink example body — currently a policy briefing on US export
+controls of frontier AI models and EU policy options. Side-by-side
+comparisons live at `variants/compare-titles.png`, `compare-sections.png`,
+`compare-content.png`. Per-variant 8-slide galleries at
+`variants/gallery-<name>.png`. See [`variants/README.md`](variants/README.md)
+for the design rationale per variant.
+
+A multi-theme dispatcher (`\usepackage[<variant>,<mode>]{luhmann}`) and
+a metropolis-style modular refactor are planned for v3.0 final. See
+[`CHANGELOG.md`](CHANGELOG.md) under `[Unreleased — v3.0-rc]`.
+
+---
+
 ## Releases
 
 Tagged releases (`v2.0`, `v2.1`, …) publish a `luhmann.zip` bundle

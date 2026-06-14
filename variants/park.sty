@@ -1,0 +1,457 @@
+% park.sty — Iris Park variant of luhmann.sty
+% Warm-scholarly: EB Garamond body, terra cotta accent, cream paper.
+% Default light mode. Compile with pdflatex.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{park}[2026/06/13 v0.1 Park variant of luhmann theme]
+
+% ---- Package options ---------------------------------------------------
+
+\newif\if@park@dark\@park@darkfalse
+\newif\if@park@footer\@park@footertrue
+\newif\if@park@progress\@park@progresstrue
+\newif\if@park@sectionslide\@park@sectionslidetrue
+
+\DeclareOption{dark}{\@park@darktrue}
+\DeclareOption{light}{\@park@darkfalse}
+\DeclareOption{nofooter}{\@park@footerfalse}
+\DeclareOption{noprogress}{\@park@progressfalse}
+\DeclareOption{nosectionslide}{\@park@sectionslidefalse}
+\DeclareOption*{\PackageWarning{park}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+% ---- Fonts -------------------------------------------------------------
+
+\usepackage[dvipsnames]{xcolor}
+\usefonttheme{professionalfonts}
+
+% EB Garamond as body serif (loaded before fontenc reset)
+\usepackage{ebgaramond}
+
+% Source Sans Pro — kept available as \sans{...} fallback
+\usepackage{sourcesanspro}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\DeclareTextFontCommand{\textsb}{\sbseries}
+\newcommand{\sans}[1]{{\sffamily #1}}
+
+% Inconsolata mono
+\usepackage{inconsolata}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% Make Garamond the body default
+\renewcommand{\familydefault}{\rmdefault}
+
+% QR codes + absolute positioning
+\usepackage{qrcode}
+\usepackage[absolute,overlay]{textpos}
+
+% xparse for alert macros
+\usepackage{xparse}
+
+% Math fonts (Euler family) — coherent with Garamond
+\usepackage{MnSymbol}
+\usepackage[cal=euler,bb=fourier]{mathalpha}
+\newcommand{\hmmax}{0}
+\newcommand{\bmmax}{0}
+\usepackage{bm}
+\usepackage[italic,eulergreek,nolessnomore,noparenthesis,noplusnominus,noequal,nohbar]{mathastext}
+\MTsetmathskips{y}{2mu}{0mu}
+\MTsetmathskips{j}{2mu}{0mu}
+
+% ---- Beamer base -------------------------------------------------------
+
+\usetheme{Boadilla}
+\usecolortheme[]{seagull}
+\setbeamercovered{transparent}
+\setbeamertemplate{navigation symbols}{}
+
+% ---- Palette -----------------------------------------------------------
+
+% BielefeldGreen kept for backwards compat with user TikZ — not used by theme
+\definecolor{BielefeldGreen}{RGB}{0,102,51}
+
+\if@park@dark
+  \definecolor{paper}{RGB}{28,26,24}
+  \definecolor{paper2}{RGB}{40,36,32}
+  \definecolor{ink}{RGB}{234,226,212}
+  \definecolor{ink60}{RGB}{160,150,138}
+  \definecolor{ink20}{RGB}{76,70,64}
+  \definecolor{accent}{RGB}{208,124,92}
+  \definecolor{pos}{RGB}{160,178,138}
+  \definecolor{neg}{RGB}{214,118,108}
+  \definecolor{neu}{RGB}{132,162,196}
+\else
+  \definecolor{paper}{RGB}{248,244,236}
+  \definecolor{paper2}{RGB}{242,236,224}
+  \definecolor{ink}{RGB}{38,34,30}
+  \definecolor{ink60}{RGB}{120,110,100}
+  \definecolor{ink20}{RGB}{220,212,200}
+  \definecolor{accent}{RGB}{178,86,56}
+  \definecolor{pos}{RGB}{122,138,107}
+  \definecolor{neg}{RGB}{155,60,55}
+  \definecolor{neu}{RGB}{70,96,122}
+\fi
+
+% Backwards compat names for example/user TikZ code
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Canvas + base colors ---------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+% Tinted-paper blocks: warm, sit inside the page
+\setbeamercolor{block title}{fg=ink, bg=paper2}
+\setbeamercolor{block body}{fg=ink, bg=paper2}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+% ---- Spacing & microtype ----------------------------------------------
+
+\usepackage[onehalfspacing]{setspace}
+\usepackage{microtype}
+% F-univ: Scope ligature disable to the body Garamond family only — leaves
+% captions, mono, third-party fonts untouched.
+\DisableLigatures[f]{encoding = T1, family = EBGaramond(0)}
+
+% Margins. Top/bottom safe zones are managed by:
+%   * \vskip at start of frametitle template (top breathing room),
+%   * a tall footline beamercolorbox + leading \vskip in footer template
+%     (F1: 14mm footer-safe band).
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+
+% ---- Frame title -------------------------------------------------------
+%
+% Eyebrow (\insertsection in ink60 small-caps scriptsize) when section
+% defined; then 14pt lowercased small-caps title; then 8 mm terra cotta
+% rule flush left.
+
+% F3/F4 + park-specific: title block raised from ~34mm to ~22mm baseline.
+% Was \vskip3.5mm before eyebrow + lowercase title at 14pt. Tighten leading
+% gaps and let `text margin top=4mm` carry the upper breathing room.
+% F9: replaced \ifx\insertsection\@empty with \ifnum\value{section}>0
+% (the macro isn't empty pre-section — it just expands to nothing visible).
+\setbeamerfont{frametitle}{series=\scshape, size=\fontsize{14pt}{18pt}\selectfont}
+\setbeamertemplate{frametitle}{%
+  \vskip1.5mm%
+  \ifnum\value{section}>0
+    {\scriptsize\scshape\color{ink60}\insertsection\par}%
+    \vskip0.4mm%
+  \fi
+  \hbox{\MakeLowercase{\insertframetitle}}%
+  \vskip1.6mm%
+  {\color{accent}\rule{8mm}{0.4pt}}%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\scshape\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% F2 (park-specific): body itemize raised toward Iyer's projection floor.
+% Park is the exception — the universal F2 drops other variants to 10/13pt,
+% but Iyer's projection floor + cream-paper / italic-Garamond softness here
+% needs more body size, not less. 15/18 is a compromise: visibly larger
+% than v0.1's ~13pt without forcing content slides to overflow into the
+% 10mm footer-safe band.
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{13pt}{16pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{11pt}{14pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+\newenvironment{wideitemize}{\itemize\addtolength{\itemsep}{0.5em}}{\enditemize}
+\newenvironment{wideenumerate}{\enumerate\addtolength{\itemsep}{0.5em}}{\endenumerate}
+\newcommand{\dash}{\setlength\itemindent{15pt}\item[\color{accent}$\rightarrow$]\setlength\itemindent{0pt}}
+\newcommand{\subitem}{%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength\itemindent{15pt}%
+  \item
+  \setlength\itemindent{0pt}%
+}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- Host-only helper for QR captions ---------------------------------
+%
+% Strip "http(s)://" prefix and everything from the first "/" onward, so
+% "https://mi6.gov.uk/briefings/gadgets" prints as "mi6.gov.uk".
+
+% Host-only helper. xstring macros are non-robust and expand in odd ways
+% inside beamer overlays (the lastslide \qrcode caption is the danger
+% zone). We pre-compute the host at \slidelink time and store the result
+% in a plain macro \park@hostvalue, then \park@hostonly just typesets the
+% stored value. Schenk's flag — fixed.
+\usepackage{xstring}
+\newcommand{\park@hostvalue}{}
+\newcommand{\park@compute@host}[1]{%
+  \begingroup
+    \StrBehind[1]{#1}{//}[\park@tmp@afterproto]%
+    \IfStrEq{\park@tmp@afterproto}{}{\def\park@tmp@afterproto{#1}}{}%
+    \StrBefore{\park@tmp@afterproto}{/}[\park@tmp@host]%
+    \IfStrEq{\park@tmp@host}{}%
+      {\xdef\park@hostvalue{\park@tmp@afterproto}}%
+      {\xdef\park@hostvalue{\park@tmp@host}}%
+  \endgroup
+}
+% Robust caller: prints whatever was last computed via \park@compute@host.
+\DeclareRobustCommand{\park@hostonly}[1]{\park@hostvalue}
+
+% ---- Title page -------------------------------------------------------
+
+% Slidelink. Use a slot macro rather than a runtime conditional.
+% Pre-compute the host at \slidelink time (xstring is fragile in overlays).
+\def\insertslidelink{}
+\newcommand{\luhmann@qrslot}{}
+\newcommand{\slidelink}[1]{%
+  \def\insertslidelink{#1}%
+  \park@compute@host{#1}%
+  \renewcommand{\luhmann@qrslot}{%
+    \vbox{%
+      \hbox{\qrcode[height=1.5cm]{#1}}%
+      \vskip1mm
+      {\tiny\color{ink60} \park@hostvalue}%
+    }%
+  }%
+}
+
+% Title page fonts — Garamond italic title, no small-caps lowercasing
+\setbeamerfont{title}{size=\fontsize{34pt}{38pt}\selectfont, shape=\itshape}
+\setbeamerfont{subtitle}{size=\fontsize{15pt}{19pt}\selectfont, shape=\itshape}
+\setbeamerfont{author}{size=\scriptsize, series=\scshape}
+\setbeamerfont{date}{size=\scriptsize, series=\scshape}
+\setbeamerfont{institute}{size=\scriptsize, series=\scshape}
+
+% Don't lowercase title/subtitle — italic Garamond carries its own case.
+
+% Title page anchored low-left.
+\setbeamertemplate{title page}{%
+  \vbox{}\vfill
+  \begin{flushleft}%
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+    \vskip6mm
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\itshape\inserttitle\par}%
+    \vskip4mm
+    {\color{accent}\rule{8mm}{0.4pt}}\par
+    \vskip4mm
+    {\usebeamerfont{subtitle}\color{ink60}\insertsubtitle\par}%
+    \vskip10mm
+    \noindent
+    \begin{minipage}[b]{0.68\textwidth}
+      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+      \vskip0.5mm
+      {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[b]{0.28\textwidth}
+      \raggedleft
+      \luhmann@qrslot
+    \end{minipage}%
+  \end{flushleft}%
+  \vskip3mm
+}
+
+% ---- Section divider slide --------------------------------------------
+%
+% Vertical 60% from top, flush left at 8 mm: Roman numeral eyebrow in
+% accent, then Garamond italic title at 30pt. No rule below.
+%
+% Iris's spec called for a quiet \Large\scshape Roman numeral, but at
+% 16:9 against generous whitespace the I/II shrinks to invisibility
+% on a projector. Bumped to a 16pt small-caps figure — still subdued,
+% but anchors the gesture.
+
+\if@park@sectionslide
+  \AtBeginSection[]{%
+    {\setbeamertemplate{footline}{}%
+     \begin{frame}[plain,noframenumbering]
+       \vspace*{0.45\paperheight}%
+       \begin{flushleft}
+         \hspace*{8mm}%
+         {\color{accent}\fontsize{16pt}{18pt}\selectfont\scshape\bfseries\Roman{section}}\par
+         \vskip0.8em
+         \hspace*{8mm}%
+         {\color{ink}\fontsize{30pt}{34pt}\selectfont\itshape%
+          \insertsection\par}
+       \end{flushleft}
+       \vfill
+     \end{frame}}
+  }
+\fi
+
+% Legacy \heading kept as a no-op alias for old decks
+\newcommand{\heading}[1]{\Huge\itshape\color{ink}\singlespacing #1}
+
+% ---- TOC ---------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\MakeLowercase{\inserttocsection}}%
+  }%
+}
+
+% ---- Footer / progress bar --------------------------------------------
+
+\if@park@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      % F1: lead-in vskip reserves breathing room above the footer band so
+      % body content can't physically collide with the rule + hairline.
+      \vskip3mm
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}%
+            \ifx\insertsection\@empty\else\insertsection\fi}%
+          \hfill%
+          {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip-1pt
+      % hairline + progress fill
+      \hbox to \paperwidth{%
+        \color{ink20}\rule{\paperwidth}{0.4pt}%
+      }%
+      \vskip-0.6pt
+      \if@park@progress
+        % F8: guard against first-pass divide-by-zero when
+        % \inserttotalframenumber hasn't been read from the .aux yet.
+        \ifnum\inserttotalframenumber>0
+          \hbox to \paperwidth{%
+            {\color{accent}%
+             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.6pt}}%
+            \hfill%
+          }%
+        \fi
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Alert commands (semantic palette) --------------------------------
+
+% Standard alert (terra cotta accent)
+\NewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{accent}{#2}}%
+  {\textcolor<#1>{accent}{#2}}%
+}
+
+% Positive (sage)
+\NewDocumentCommand{\alg}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{pos}{#2}}%
+  {\textcolor<#1>{pos}{#2}}%
+}
+
+% Negative (oxblood)
+\NewDocumentCommand{\alr}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neg}{#2}}%
+  {\textcolor<#1>{neg}{#2}}%
+}
+
+% Neutral (muted slate)
+\NewDocumentCommand{\alb}{o g}{%
+  \IfNoValueTF{#1}{\textcolor{neu}{#2}}%
+  {\textcolor<#1>{neu}{#2}}%
+}
+
+% ---- Figures & tables -------------------------------------------------
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% F7: don't redefine \includegraphics — that injected \centering broke
+% the macro inside tabular / minipage / tikzpicture contexts. Provide a
+% \centergraphics convenience instead.
+\let\oldincludegraphics\includegraphics
+\newcommand{\centergraphics}[2][]{\centering\oldincludegraphics[#1]{#2}}
+
+% ---- Last slide -------------------------------------------------------
+%
+% Centered axis: Garamond italic title at 18pt in ink60, 8 mm terra cotta
+% rule centered below, author · date row, QR centered under that.
+
+\makeatletter
+\newcommand{\lastslide}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \centering
+     {\fontsize{18pt}{22pt}\selectfont\itshape\color{ink60}\inserttitle\par}%
+     \vskip1em
+     {\color{accent}\rule{8mm}{0.4pt}}\par
+     \vskip1em
+     {\scriptsize\scshape\color{ink60}%
+      \insertauthor\enspace\textperiodcentered\enspace\insertdate\par}%
+     \vskip2em
+     \ifx\insertslidelink\@empty\else
+       \qrcode[height=1.5cm]{\insertslidelink}\par
+       \vskip1mm
+       {\tiny\color{ink60}\park@hostvalue}\par
+     \fi
+     \vfill
+   \end{frame}}%
+}
+\makeatother
+
+% ---- Pictogram shortcuts ----------------------------------------------
+
+\newcommand{\up}{\textuparrow\,}
+\newcommand{\down}{\textdownarrow\,}
+% F6: \flat is an amssymb/MnSymbol math symbol. Naively saving its
+% meaning via \let and re-emitting inside \ifmmode collides with
+% mathastext's begin-document recheck pass. Pragmatic compromise:
+%   * \flatarrow — the new canonical name for the pictogram (text only).
+%   * \flat keeps its original math behaviour intact (no override).
+% This loses the legacy plain-\flat-as-pictogram shorthand, but no
+% existing deck in this repo uses it; new decks should use \flatarrow.
+\newcommand{\flatarrow}{\textrightarrow\,}
+\newcommand{\then}{$\rightsquigarrow\,$}
+\newcommand{\so}{{$\Rightarrow\,$}}

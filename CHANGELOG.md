@@ -4,6 +4,83 @@ All notable changes to **luhmann.sty** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project loosely adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased — v3.0-rc]
+
+Multi-theme experimental work. 7 sibling variants in `variants/`, each a
+standalone `\usepackage{<variant>}` (a dispatcher `\usepackage[<variant>]{luhmann}`
+is planned for v3.0 final). Each variant is light-default with a `[dark]`
+option (Voss is the lone dark-default with a `[light]` option). All ship
+the same macro surface (`\al/\alg/\alr/\alb`, `\textsb`, `\wideitemize`,
+`\dash`, `\subitem`, `\heading`, `\then`, `\so`, `\up`/`\down`/`\flat`,
+`\lastslide`, `\slidelink`) and the same legacy color aliases
+(`BielefeldGreen`, `BlackGray`, `DarkGray`, `LightGray`).
+
+### Variants
+- **`variants/classic.sty`** — evolution of luhmann v1: Source Sans Pro,
+  BielefeldGreen, lowercased small-caps, QR title page — sharpened with
+  round-2 fixes.
+- **`variants/voss.sty`** — Linear/Cursor: dark-default, cobalt accent,
+  Inter + Inconsolata, left-rail accent bars, mono footer.
+- **`variants/park.sty`** — Anthropic/Claude: warm cream, terra cotta,
+  EB Garamond italic, scholarly-journal feel.
+- **`variants/kim.sty`** — Stripe/Notion: off-white, Quiet Indigo,
+  Source Sans Pro, sentence case, scshape demoted to metadata voice.
+- **`variants/castellano.sty`** — Apple/Editorial: off-white, dust blue,
+  IBM Plex Sans, generous whitespace, no footer chrome by default.
+- **`variants/sato.sty`** — Arc/Raycast: cobalt + faint graph paper,
+  cobalt block anchors, italic EB Garamond display, framed QR,
+  dot-strip progress, terracotta-only-on-lastslide.
+- **`variants/studio.sty`** — Studio: binary off-white + near-black
+  palette, alternating-surface section dividers, OpenSans ExtraBold
+  display (Barlow substitute), mono three-column footer lockup.
+  `[dark]` option flips defaults (replaces the early `darkstudio.sty`).
+
+### Round-2 fixes (universal, applied to all 7 variants)
+- F1 Footer-safe zone (Beamer-internal `\beamer@bottommargin` or
+  `\addtobeamertemplate` patterns) so body content can't overlap the
+  footer.
+- F2 Body itemize at `\fontsize{10pt}{13pt}` (down from default).
+- F3-F4 Frame title size reduced and leading tightened; baseline ~12-14mm
+  from top.
+- F5 Title-slide fixed 3-row grid eliminating subtitle/QR/author
+  collisions.
+- F6 `\flat` guarded with `\ifmmode` so `\amssymb`'s music symbol
+  survives (Park uses `\flatarrow` rename instead — mathastext
+  collision).
+- F7 Dropped `\renewcommand{\includegraphics}` with `\centering`
+  injection (broke inside tabular/TikZ). Replaced with opt-in
+  `\centergraphics`.
+- F8 Footer progress-bar divide-by-zero guarded
+  (`\ifnum\inserttotalframenumber>0 … \fi`).
+- F9 `\ifx\insertsection\@empty` replaced with `\ifnum\value{section}>0`.
+- F10 `\trackcaps` helper ported from sato.sty so
+  `\MakeUppercase{<Beamer insert>}` no longer triggers
+  `\__text_expand_space:w` errors. Critical for Studio.
+
+### Body content
+- New example body at `example-body.tex`: a policy briefing on US
+  export controls of frontier AI models and EU policy options
+  (matching Julian's research domain).
+
+### Review packets
+- `reviews/luhmann-sty-design-2026-06-13/` — round 1 (5 SV-design
+  personas: Linear/Cursor, Anthropic/Claude, Stripe/Notion,
+  Apple/Editorial, Arc/Raycast) + synthesis.
+- `reviews/luhmann-sty-design-2026-06-13/round2/` — round 2 (3 design
+  profs: Vogel/typography, Marchetti/editorial, Iyer/UX-projection
+  + 3 LaTeX experts: Janků/architecture, Schenk/robustness,
+  Tanaka/metrics) + synthesis with the F1-F10 fix list.
+
+### Planned for v3.0 final
+- Multi-theme dispatcher: `\usepackage[<variant>,<mode>]{luhmann}`.
+- Metropolis-style modular refactor: `luhmann-base.sty` +
+  `luhmann-color-<theme>.sty` + `luhmann-font-<theme>.sty` +
+  `luhmann-inner-<theme>.sty` + `luhmann-outer-<theme>.sty` per
+  Janků's plan. ~70% code duplication across the seven .sty files
+  goes away.
+
+---
+
 ## [2.0] — 2026-06-13
 
 A full design pass. The style still belongs to the same family as v1
