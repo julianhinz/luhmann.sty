@@ -4,6 +4,63 @@ All notable changes to **luhmann.sty** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project loosely adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0] — 2026-06-14
+
+### Added
+- **Multi-theme dispatcher** `\usepackage[<theme>,<mode>]{luhmann}` for 7 built-in themes
+  (classic, voss, park, kim, castellano, sato, studio) + convention-based custom themes.
+- **Metropolis-style modular split**:
+  - `luhmann.sty` — dispatcher (~85 lines)
+  - `luhmann-base.sty` — shared infrastructure (~190 lines): alert macros, legacy color
+    aliases, `\slidelink` + host extraction, `\lastslide` shell, `\trackcaps`, pictograms,
+    list macros, `\AtBeginSection` dispatcher hook, `\AtBeginDocument` color-slot guard,
+    `\providecommand` fallbacks for `\luhmann@sectiondivider` and `\luhmann@lastslide@template`
+  - `luhmann-color-<theme>.sty` — palette (light + dark)
+  - `luhmann-font-<theme>.sty` — fonts + size table
+  - `luhmann-inner-<theme>.sty` — frametitle, itemize, blocks
+  - `luhmann-outer-<theme>.sty` — title page, section divider, footer, lastslide
+- 14 example PDFs (7 themes × 2 modes) + 18 gallery PNGs (7 per-theme galleries +
+  7 light/dark mode comparisons + 4 7-up cross-theme comparisons) in `docs/`.
+- `tests/smoke.tex` + 4 minimal theme stubs — Phase A smoke gate.
+- `Makefile` with `examples`, `galleries`, `tests`, `release` targets.
+- `\AtBeginDocument` color-slot guard — clean custom-theme error messages.
+- `\providecommand` fallbacks for `\luhmann@sectiondivider` and `\luhmann@lastslide@template` —
+  custom themes that forget to define them still compile with sensible defaults.
+
+### Changed
+- **Public API:** `\usepackage[<theme>,<mode>]{luhmann}` replaces the v3-rc
+  `\usepackage{<theme>}` standalone API.
+- **Default theme:** `classic` (no theme = classic). Was: no default; v3-rc required
+  explicit `\usepackage{<variant>}`.
+- **Default mode:** `light` universally. **Voss users must write `[voss,dark]`** for
+  the dark identity (v3-rc voss was dark-default; per-theme defaults were rejected to
+  keep the dispatcher simple).
+- `\centergraphics{file}` replaces the v2 `\renewcommand{\includegraphics}` injection,
+  which broke inside `tabular`/`minipage`/TikZ.
+- `\flat` math-mode-guarded so amssymb's musical symbol survives.
+- All round-2 F1–F10 fixes preserved in the slot files (footer-safe zone, body itemize
+  10/13pt, frame-title size + position, fixed 3-row title grid, `\flat` guard,
+  `\includegraphics` centering dropped, footer divide-by-zero guarded, `\trackcaps` ported).
+- All round-3 title/last-slide overlap fixes preserved (host-only URL caption, safe QR margins).
+
+### Removed
+- `variants/` directory (collapsed into the modular split). The 7 standalone variants
+  (each ~400–660 lines, ~70% duplicated code) became 28 focused slot files (each
+  30–150 lines) sharing `luhmann-base.sty`.
+- Top-level `gallery-light.png`, `gallery-dark.png`, `example.svg`, `example-dark.svg`
+  (regenerated as per-theme PNGs in `docs/`).
+- Standalone v3-rc API (`\usepackage{voss}` etc. — never tagged, no real-world decks
+  affected).
+- v2's `\renewcommand{\includegraphics}` injection.
+
+### Fixed
+- Studio's 13 `\__text_expand_space:w` errors from raw `\MakeUppercase{<Beamer insert>}`
+  calls — all routed through base's `\trackcaps` now.
+- Footer progress-bar divide-by-zero on first compile (now guarded with
+  `\ifnum\inserttotalframenumber>0`).
+- Park's `\flat` collision with mathastext — preserved via `\flatarrow` rename pattern
+  in `luhmann-font-park.sty`.
+
 ## [Unreleased — v3.0-rc]
 
 Multi-theme experimental work. 7 sibling variants in `variants/`, each a

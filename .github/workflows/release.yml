@@ -13,27 +13,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compile example.tex (light)
+      - name: Compile all examples
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: example.tex
+          root_file: |
+            example-classic.tex
+            example-classic-dark.tex
+            example-voss.tex
+            example-voss-dark.tex
+            example-park.tex
+            example-park-dark.tex
+            example-kim.tex
+            example-kim-dark.tex
+            example-castellano.tex
+            example-castellano-dark.tex
+            example-sato.tex
+            example-sato-dark.tex
+            example-studio.tex
+            example-studio-dark.tex
+          work_in_root_file_dir: true
 
-      - name: Compile example-dark.tex
-        uses: xu-cheng/latex-action@v3
-        with:
-          root_file: example-dark.tex
+      - name: Install ImageMagick + Poppler for galleries
+        run: sudo apt-get install -y imagemagick poppler-utils
+
+      - name: Generate galleries
+        run: make galleries
 
       - name: Assemble release bundle
-        run: |
-          mkdir -p luhmann
-          cp luhmann.sty \
-             example.tex example-body.tex example-dark.tex \
-             example.pdf example-dark.pdf \
-             README.md CHANGELOG.md latexmkrc \
-             luhmann/ 2>/dev/null || true
-          # LICENSE optional; ignore if missing
-          cp LICENSE luhmann/ 2>/dev/null || true
-          zip -r luhmann.zip luhmann
+        run: make release
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -41,6 +48,6 @@ jobs:
           files: |
             luhmann.zip
             luhmann.sty
-            example.pdf
-            example-dark.pdf
+            luhmann-base.sty
+            example-classic.pdf
           generate_release_notes: true
