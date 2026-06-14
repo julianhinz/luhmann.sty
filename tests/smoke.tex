@@ -1,0 +1,26 @@
+\documentclass[aspectratio=169]{beamer}
+% Load smoke theme via dispatcher (resolves luhmann-{color,font,inner,outer}-smoke.sty)
+\usepackage[smoke]{luhmann}
+
+\title{smoke test}
+\author{Test}
+\date{}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\section{Test section}
+
+\begin{frame}{frame title test}
+  \begin{itemize}
+  \item ordinary item
+  \item \al{accent works}
+  \item \alr{red alert works}
+  \item \alg{green alert works}
+  \item \alb{blue alert works}
+  \end{itemize}
+\end{frame}
+
+\lastslide
+\end{document}

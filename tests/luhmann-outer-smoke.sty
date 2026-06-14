@@ -1,0 +1,19 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-smoke}[2026/06/14 v3.0 smoke outer stub]
+% Title page: just print title + author centered
+\setbeamertemplate{title page}{%
+  \vfill\centering
+  {\Large\inserttitle\par}\vskip1em
+  {\insertauthor\par}
+  \vfill
+}
+% Section divider hook (called by base's \AtBeginSection)
+\def\luhmann@sectiondivider{%
+  \begin{frame}[plain,noframenumbering]\vfill\centering\Huge\insertsection\vfill\end{frame}
+}
+% Last slide hook (called by base's \lastslide)
+\def\luhmann@lastslide@template{%
+  \begin{frame}[plain,noframenumbering]\vfill\centering The End\vfill\end{frame}
+}
+% No footer for smoke
+\setbeamertemplate{footline}{}
