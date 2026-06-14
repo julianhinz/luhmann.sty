@@ -1,0 +1,66 @@
+% luhmann-font-park.sty — Park theme fonts
+% EB Garamond body + Inconsolata mono + Source Sans fallback. Euler math.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-park}[2026/06/14 v3.0 Park fonts]
+
+\usefonttheme{professionalfonts}
+
+% EB Garamond as body serif
+\usepackage{ebgaramond}
+
+% Source Sans Pro — kept available as \sans{...} fallback, and provides
+% semibold series used by \textsb.
+\usepackage{sourcesanspro}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+% Override base's shell \textsb to use Garamond semibold.
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+\newcommand{\sans}[1]{{\sffamily #1}}
+
+% Inconsolata mono
+\usepackage{inconsolata}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% Make Garamond the body default
+\renewcommand{\familydefault}{\rmdefault}
+
+% F-univ: Scope ligature disable to the body Garamond family only — leaves
+% captions, mono, third-party fonts untouched. Base.sty disables more
+% broadly; we override here for Park's typographic intent.
+\DisableLigatures[f]{encoding = T1, family = EBGaramond(0)}
+
+% ---- \flat collision fix ----------------------------------------------
+%
+% Base.sty does \renewcommand{\flat}{\ifmmode\luhmann@origflat\else\textrightarrow\,\fi}.
+% In Park, ebgaramond + mathastext re-check at \begin{document} and the
+% \ifmmode guard breaks. Restore plain math \flat here, and provide a
+% separate \flatarrow text pictogram.
+\renewcommand{\flat}{\luhmann@origflat}
+\providecommand{\flatarrow}{\textrightarrow\,}
+
+% ---- Beamer fonts -----------------------------------------------------
+
+% Frame title: small-caps lowercased title
+\setbeamerfont{frametitle}{series=\scshape, size=\fontsize{14pt}{18pt}\selectfont}
+
+% Body itemize/enumerate
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{13pt}{16pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{11pt}{14pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+% Blocks
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+% Title-page fonts — Garamond italic title, no lowercasing
+\setbeamerfont{title}{size=\fontsize{34pt}{38pt}\selectfont, shape=\itshape}
+\setbeamerfont{subtitle}{size=\fontsize{15pt}{19pt}\selectfont, shape=\itshape}
+\setbeamerfont{author}{size=\scriptsize, series=\scshape}
+\setbeamerfont{date}{size=\scriptsize, series=\scshape}
+\setbeamerfont{institute}{size=\scriptsize, series=\scshape}
+
+% Override base's \heading shell — Garamond italic, ink, single-spacing.
+\renewcommand{\heading}[1]{\Huge\itshape\color{ink}\singlespacing #1}
+
+\endinput

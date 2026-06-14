@@ -1,0 +1,65 @@
+% luhmann-color-voss.sty — v3.0 voss palette
+% Linear/Cursor cobalt on near-black canvas (dark) or paper (light).
+% Mode-aware via \ifluhmann@dark (set by luhmann.sty).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-voss}[2026/06/14 v3.0 voss palette]
+
+% ---- Palette ----------------------------------------------------------
+
+\ifluhmann@dark
+  % Dark — Linear/Cursor cobalt on near-black canvas
+  \definecolor{paper}{RGB}{13,14,17}
+  \definecolor{ink}{RGB}{230,232,237}
+  \definecolor{ink60}{RGB}{136,140,150}
+  \definecolor{ink20}{RGB}{46,49,57}
+  \definecolor{accent}{RGB}{94,148,255}
+  \definecolor{pos}{RGB}{78,196,142}
+  \definecolor{neg}{RGB}{255,107,107}
+  \definecolor{neu}{RGB}{180,184,194}
+\else
+  % Light — same cobalt darkened for contrast on paper
+  \definecolor{paper}{RGB}{247,247,248}
+  \definecolor{ink}{RGB}{17,19,23}
+  \definecolor{ink60}{RGB}{108,112,122}
+  \definecolor{ink20}{RGB}{216,218,224}
+  \definecolor{accent}{RGB}{36,84,212}
+  \definecolor{pos}{RGB}{21,128,90}
+  \definecolor{neg}{RGB}{188,53,53}
+  \definecolor{neu}{RGB}{108,112,122}
+\fi
+
+% ---- Legacy aliases (BielefeldGreen comes from base) ------------------
+
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Beamer color slots -----------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+\endinput

@@ -1,0 +1,90 @@
+% luhmann-inner-studio.sty — Studio theme inner templates
+% Frametitle, lists, blocks, TOC, theorems, figures.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-studio}[2026/06/14 v3.0 Studio inner templates]
+
+% ---- Margins -----------------------------------------------------------
+%
+% Tight Studio margins (~5% of paper width on a 16x9 / 160mm-wide slide).
+\setbeamersize{text margin left=10mm, text margin right=10mm}
+
+% ---- Frame title -------------------------------------------------------
+%
+% Type-as-graphic-mass: ExtraBold, uppercase via \trackcaps, tight tracking,
+% sitting flush against a hairline rule at 25% opacity.
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{%
+    \usebeamercolor[fg]{frametitle}%
+    \usebeamerfont{frametitle}%
+    \textls[-30]{\trackcaps{\insertframetitle}}%
+  }%
+  \vskip2mm
+  {\color{hairline}\rule{\dimexpr\paperwidth-20mm\relax}{0.6pt}}%
+  \vskip4mm%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+%
+% Em-dash bullets in accent — the signature Studio mark. Never dots.
+\setbeamertemplate{itemize item}{{\color{accent}\blkseries\textemdash}}
+\setbeamertemplate{itemize subitem}{{\color{ink60}\textendash}}
+\setbeamertemplate{itemize subsubitem}{{\color{ink60}\textperiodcentered}}
+\setbeamertemplate{enumerate item}{\color{accent}\blkseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% Override base's \dash to use em-dash in accent
+\renewcommand{\dash}{%
+  \setlength\itemindent{15pt}%
+  \item[{\color{accent}\textemdash}]%
+  \setlength\itemindent{0pt}%
+}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC ---------------------------------------------------------------
+%
+% Mono numerals + display section names.
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.8em{\ttfamily\color{accent}\small\,%
+      \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\blkseries\large\textls[-30]{\trackcaps{\inserttocsection}}}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.8em{\ttfamily\color{ink40}\small\,%
+      \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\blkseries\color{ink40}\large\textls[-30]{\trackcaps{\inserttocsection}}}%
+  }%
+}
+
+% ---- Figures captions --------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- Alert override --------------------------------------------------
+%
+% Studio's \al wraps accent text in semibold for body emphasis, matching
+% the original variant. \alg/\alr/\alb stay as base.sty defined them.
+\RenewDocumentCommand{\al}{o g}{%
+  \IfNoValueTF{#1}%
+    {\textcolor{accent}{\textsb{#2}}}%
+    {\textcolor<#1>{accent}{\textsb{#2}}}%
+}
+
+\endinput

@@ -1,0 +1,63 @@
+% luhmann-color-castellano.sty — palette for the castellano theme
+% Editorial / Apple-quiet variant. One calm accent (dust blue / iron),
+% sage / clay positive-negative, ink60 neutral. Light + dark both
+% supplied; mode chosen by base via \ifluhmann@dark.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-castellano}[2026/06/14 v3.0 castellano palette]
+
+% ---- Palette ----------------------------------------------------------
+
+\ifluhmann@dark
+  \definecolor{paper}{RGB}{20,21,23}
+  \definecolor{ink}{RGB}{236,234,228}
+  \definecolor{ink60}{RGB}{158,156,150}
+  \definecolor{ink20}{RGB}{58,58,62}
+  \definecolor{accent}{RGB}{132,158,184}   % dust blue, lifted for dark
+  \definecolor{pos}{RGB}{136,172,144}      % sage
+  \definecolor{neg}{RGB}{204,138,124}      % clay
+\else
+  \definecolor{paper}{RGB}{252,251,247}
+  \definecolor{ink}{RGB}{34,34,38}
+  \definecolor{ink60}{RGB}{120,120,124}
+  \definecolor{ink20}{RGB}{220,218,212}
+  \definecolor{accent}{RGB}{74,96,118}     % dust blue / iron
+  \definecolor{pos}{RGB}{82,116,92}        % sage
+  \definecolor{neg}{RGB}{168,96,84}        % clay
+\fi
+\colorlet{neu}{ink60}
+
+% Legacy aliases for older decks / TikZ user code
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Beamer canvas + color slots --------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=ink60}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=ink60}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+\endinput

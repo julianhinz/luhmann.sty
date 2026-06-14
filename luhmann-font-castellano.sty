@@ -1,0 +1,64 @@
+% luhmann-font-castellano.sty — fonts + size table for the castellano theme
+% IBM Plex Sans body + IBM Plex Mono mono + Euler math (math packages live
+% in luhmann-base.sty). The [semibold] option maps \bfseries to Plex Sans
+% semibold; we additionally expose \lseries / \elseries / \mseries /
+% \sbseries for explicit weight switching outside beamer's font theme.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-castellano}[2026/06/14 v3.0 castellano fonts]
+
+% ---- Font families ----------------------------------------------------
+
+\usefonttheme{professionalfonts}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[semibold]{plex-sans}
+\RequirePackage{plex-mono}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{url}
+
+% ---- Series-switching commands ---------------------------------------
+
+% T1 Plex Sans ships l, el, m, sb, b shapes. Robust against beamer
+% overlays.
+\DeclareRobustCommand{\lseries}{\fontseries{l}\selectfont}
+\DeclareRobustCommand{\elseries}{\fontseries{el}\selectfont}
+\DeclareRobustCommand{\mseries}{\fontseries{m}\selectfont}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\DeclareTextFontCommand{\textl}{\lseries}
+
+% Override base's \textsb shell — Plex Sans semibold.
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+
+% ---- Beamer font slots -----------------------------------------------
+
+% Title page. Title 40pt light selected via \lseries in the outer
+% title-page template (beamer's font theme silently drops series= for
+% nonstandard names), so here we only set the size.
+\setbeamerfont{title}{size=\fontsize{40pt}{46pt}\selectfont}
+\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{10pt}{12pt}\selectfont, series=\mdseries}
+\setbeamerfont{date}{size=\fontsize{10pt}{12pt}\selectfont, series=\mdseries}
+\setbeamerfont{institute}{size=\fontsize{7pt}{9pt}\selectfont, series=\mdseries}
+
+% Frame title — 18pt medium, sentence case.
+\setbeamerfont{frametitle}{series=\mdseries, size=\fontsize{18pt}{22pt}\selectfont}
+
+% Body text — 10/13 reads clean at 4m projection.
+\setbeamerfont{normal text}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{9pt}{12pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{9pt}{12pt}\selectfont}
+
+% Block title — semibold.
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+% ---- Caption styling --------------------------------------------------
+
+\captionsetup{labelsep=period, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- Frame geometry knobs --------------------------------------------
+
+% 14mm L/R text margins — castellano's signature generous white space.
+\setbeamersize{text margin left=14mm, text margin right=14mm}
+
+\endinput

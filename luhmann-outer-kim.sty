@@ -1,0 +1,149 @@
+% luhmann-outer-kim.sty — kim outer: title page, section divider,
+% footer/progress bar, last slide.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-kim}[2026/06/14 v3.0 kim outer]
+
+% ---- QR slot override -------------------------------------------------
+% base.sty provides a generic \luhmann@qrslot. Override to use kim's
+% 7pt ink40 host caption styling. \luhmann@hostvalue is populated by
+% base's \slidelink macro.
+
+\renewcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \vbox{%
+      \hbox{\qrcode[height=1.4cm]{\insertslidelink}}%
+      \vskip0.8mm
+      \hbox to 1.4cm{\hfil\fontsize{7}{8}\selectfont\color{ink40}\luhmann@hostvalue\hfil}%
+    }%
+  \fi
+}
+
+% ---- Title page -------------------------------------------------------
+% Top-anchored. Institute eyebrow (small-caps, 9pt, ink40) → title
+% (26pt bold, sentence case) → 1.5em → subtitle (14pt, ink70) → vfill
+% → author / date row bottom-left. QR + host caption bottom-right via
+% textpos.
+
+\setbeamertemplate{title page}{%
+  \begin{flushleft}%
+    \vskip6mm
+    \begin{minipage}[t]{13cm}%
+      \raggedright
+      {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+      \vskip6mm
+      {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+      \vskip1.5em
+      {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+    \end{minipage}%
+  \end{flushleft}%
+  \vfill
+  \noindent
+  \begin{minipage}[b]{13cm}%
+    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+    \vskip0.6mm
+    {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+  \end{minipage}%
+  \vskip6mm
+  % QR + host caption — bottom-right via textpos, 8mm from right,
+  % 10mm from bottom.
+  \begin{textblock*}{2cm}(\dimexpr\paperwidth-8mm-1.4cm\relax,\dimexpr\paperheight-10mm-1.8cm\relax)
+    \raggedright
+    \luhmann@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider --------------------------------------------------
+% Left-anchored, vertically centered. Eyebrow "Section NN" in 9pt
+% small-caps ink40 + 6mm gap + section title 56pt regular ink. No rule,
+% no Roman numeral.
+
+\renewcommand{\luhmann@sectiondivider}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \begin{flushleft}
+       \hspace*{8mm}%
+       {\color{ink40}\fontsize{9}{11}\selectfont\scshape Section \arabic{section}}\par
+       \vskip6mm
+       \hspace*{8mm}%
+       \parbox{0.9\textwidth}{%
+         \color{ink}\fontsize{56}{60}\selectfont%
+         \insertsection\par}%
+     \end{flushleft}
+     \vfill
+   \end{frame}}%
+}
+
+% ---- Footer / progress bar --------------------------------------------
+% Footer text row: 8pt regular ink40, section name left, page/total right
+% (page numbers in small-caps as metadata voice). Hairline 0.3pt ink15
+% sits above the footer text row. Progress bar: single 2pt accent fill
+% at the very bottom of the slide, inset 8mm both sides. No background
+% track. Disabled on the title page (frame 1).
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      % 1. Hairline above footer text
+      \hbox to \paperwidth{%
+        \hspace*{8mm}%
+        {\color{ink15}\rule{\dimexpr\paperwidth-16mm\relax}{0.3pt}}%
+        \hspace*{8mm}%
+      }%
+      \vskip0pt
+      % 2. Footer text row
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\fontsize{8}{10}\selectfont\color{ink40}\insertsection}%
+          \hfill%
+          {\fontsize{8}{10}\selectfont\scshape\color{ink40}%
+           \insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      % 3. Progress bar at the very bottom — 2pt accent fill, inset 8mm.
+      % Guard against divide-by-zero when \inserttotalframenumber=0 on
+      % the first compile or single-pass Overleaf builds.
+      \if@luhmann@progress
+        \vskip1pt
+        \hbox to \paperwidth{%
+          \hspace*{8mm}%
+          {\color{accent}%
+           \ifnum\inserttotalframenumber>0
+             \rule{\dimexpr(\paperwidth-16mm)*\insertframenumber/\inserttotalframenumber\relax}{2pt}%
+           \else
+             \rule{0pt}{2pt}%
+           \fi}%
+          \hfill
+          \hspace*{8mm}%
+        }%
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Last slide -------------------------------------------------------
+% Title centered 18pt regular ink70 + 1em + author · date in 9pt
+% small-caps ink40 + QR bottom-right. No accent rule.
+
+\renewcommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \centering
+     {\fontsize{18}{22}\selectfont\color{ink70}\inserttitle}\par
+     \vskip1em
+     {\fontsize{9}{11}\selectfont\scshape\color{ink40}%
+      \insertauthor\enspace\textperiodcentered\enspace\insertdate}\par
+     \vfill
+     \begin{textblock*}{2cm}(\dimexpr\paperwidth-8mm-1.4cm\relax,\dimexpr\paperheight-10mm-1.8cm\relax)
+       \raggedright
+       \luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+\endinput

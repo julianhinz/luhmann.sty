@@ -1,0 +1,86 @@
+% luhmann-inner-kim.sty — kim inner: frame title, lists, blocks, TOC.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-kim}[2026/06/14 v3.0 kim inner]
+
+% ---- Frame metrics + safe-zone ----------------------------------------
+
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+
+% Footer-safe zone — Beamer rebuilds \beamer@framebottomskip per frame
+% from one of c/t/b/s. Override c (centered, default) and t (top) so the
+% body cannot collide with the footer hairline.
+\define@key{beamerframe}{c}[true]{%
+  \beamer@frametopskip=4mm plus 1fill\relax
+  \beamer@framebottomskip=14mm plus 1.5fill\relax
+  \beamer@frametopskipautobreak=4mm plus .4\paperheight\relax
+  \beamer@framebottomskipautobreak=14mm plus .6\paperheight\relax
+}
+\define@key{beamerframe}{t}[true]{%
+  \beamer@frametopskip=4mm plus .5\paperheight\relax
+  \beamer@framebottomskip=14mm plus 1fill\relax
+  \beamer@frametopskipautobreak=\beamer@frametopskip\relax
+  \beamer@framebottomskipautobreak=\beamer@framebottomskip\relax
+}
+
+% ---- Frame title -------------------------------------------------------
+% 14pt bold sentence-case, NO rule, 12pt air below. Optional 4mm accent
+% swatch flush-left under the title — suppressed before the first
+% \section so unsectioned front-matter (TOC, intro) stays unadorned.
+
+\newif\if@kim@insection\@kim@insectionfalse
+\AtBeginSection{\global\@kim@insectiontrue}
+
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{\insertframetitle}%
+  \if@kim@insection
+    \vskip2mm
+    {\color{accent}\rule{4mm}{1.5pt}}%
+  \fi
+  \vskip10pt%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink70}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink70}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink70}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink70}\roman{enumiii}.}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC ---------------------------------------------------------------
+% Numerals in small-caps (metadata voice); section text in sentence case.
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink15}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink70}\large\inserttocsection}%
+  }%
+}
+
+% ---- Captions ----------------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink70}}
+
+\endinput

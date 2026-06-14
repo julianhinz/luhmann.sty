@@ -1,0 +1,40 @@
+% luhmann-font-kim.sty — kim fonts + sizes
+% Source Sans Pro body + Source Code Pro mono. Euler math is loaded by
+% luhmann-base.sty. Engine: pdflatex (T1).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-kim}[2026/06/14 v3.0 kim fonts]
+
+\usefonttheme{professionalfonts}
+\RequirePackage{sourcesanspro}
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+\RequirePackage{sourcecodepro}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{url}
+
+% ---- Font sizes (Beamer slots) ----------------------------------------
+
+% Title slide
+\setbeamerfont{title}{size=\fontsize{26}{32}\selectfont, series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{14}{18}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{9}{11}\selectfont, series=\scshape}
+\setbeamerfont{date}{size=\fontsize{9}{11}\selectfont, series=\scshape}
+\setbeamerfont{institute}{size=\fontsize{9}{11}\selectfont, series=\scshape}
+
+% Frame title — 14pt bold, sentence case (no scshape/uppercase)
+\setbeamerfont{frametitle}{series=\bfseries, size=\fontsize{14}{18}\selectfont}
+
+% Body lists one notch smaller
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10}{13}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+
+% Block titles in semibold
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+% ---- \heading shell override ------------------------------------------
+% Sentence-case 28pt regular, no scshape.
+\renewcommand{\heading}[1]{{\fontsize{28}{32}\selectfont\color{ink}\singlespacing #1}}
+
+\endinput

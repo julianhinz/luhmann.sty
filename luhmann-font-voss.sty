@@ -1,0 +1,41 @@
+% luhmann-font-voss.sty — v3.0 voss fonts
+% Inter body (sf default) + Inconsolata mono. Euler math comes from base.
+% pdflatex-only — Inter and Inconsolata both pdflatex-friendly.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-voss}[2026/06/14 v3.0 voss fonts]
+
+\usefonttheme{professionalfonts}
+
+% Body: Inter (sf default), Mono: Inconsolata
+\usepackage[sfdefault]{inter}
+\usepackage{inconsolata}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% Inter weight axis helpers — semibold series for frame titles, blocks, etc.
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+% Override base's \textsb shell to use Inter semibold.
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+
+% ---- Beamer font slots ------------------------------------------------
+
+% Title page — sentence-case bold, NO scshape, NO lowercasing
+\setbeamerfont{title}{size=\fontsize{28pt}{32pt}\selectfont, series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{14pt}{18pt}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{date}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{institute}{size=\fontsize{8pt}{10pt}\selectfont}
+
+% Frame title — 12pt Inter semibold
+\setbeamerfont{frametitle}{series=\sbseries, size=\fontsize{12pt}{16pt}\selectfont}
+
+% Body itemize — 10pt / 13pt leading
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+% Block title — semibold
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+\endinput

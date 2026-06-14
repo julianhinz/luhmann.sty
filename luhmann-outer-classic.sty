@@ -1,0 +1,176 @@
+% luhmann-outer-classic.sty — title, section divider, footer, lastslide
+% for the classic theme. Owns every page-shell template that's specific
+% to the v1-evolution identity: 3-row title-page grid with host-only QR,
+% Roman-numeral section divider, hairline + 1.5pt progress footer, and
+% the centered-wordmark last slide.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-classic}[2026/06/14 v3.0 classic outer]
+
+% ---- Lowercased title / subtitle wrappers -----------------------------
+%
+% v1 voice: title and subtitle render lowercased so the small-caps font
+% can do its work. Wrapping happens at \title{...} / \subtitle{...}
+% time so \inserttitle / \insertsubtitle return the lowercased form
+% everywhere (title page, last slide, page-header continuations).
+
+\let\luhmann@classic@origtitle\title
+\renewcommand{\title}[1]{\luhmann@classic@origtitle[]{\MakeLowercase{#1}}}
+\let\luhmann@classic@origsubtitle\subtitle
+\renewcommand{\subtitle}[1]{\luhmann@classic@origsubtitle[]{\MakeLowercase{#1}}}
+
+% ---- QR slot override -------------------------------------------------
+%
+% Base ships a generic \luhmann@qrslot (QR + tiny ink60 host caption).
+% Classic wants a wider 1.4cm slot with a small-caps caption aligned to
+% the QR width, fontsize 7pt. Override only the rendering — \slidelink
+% and the \luhmann@hostvalue computation stay in base.
+
+\renewcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \vbox{%
+      \hbox{\qrcode[height=1.4cm]{\insertslidelink}}%
+      \vskip1.2mm
+      \hbox to 1.4cm{\hfil\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}\luhmann@hostvalue\hfil}%
+    }%
+  \fi
+}
+
+% ---- Title page -------------------------------------------------------
+%
+% Fixed 3-row grid using absolute textblock* anchors so the subtitle can
+% never overstrike author/date (the v1 failure mode). Each row owns its
+% own y-band, each block is width-clamped, and the QR sits in the
+% bottom-right corner with >=8mm safe margins.
+%
+%   Row 1 (top,    y=12mm)              : institute eyebrow
+%   Row 2 (middle, y=22mm, width 10.5cm): title + short accent rule + subtitle
+%   Row 3 (bottom, y=paperheight-18mm)  : author + date
+%   QR    (bottom-right, >=8mm margins) : QR + host-only caption
+
+\setbeamertemplate{title page}{%
+  % Row 1: institute eyebrow
+  \begin{textblock*}{0.7\paperwidth}(8mm,12mm)
+    \raggedright
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute}
+  \end{textblock*}
+  % Row 2 (title)
+  \begin{textblock*}{10.5cm}(8mm,22mm)
+    \raggedright
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+  \end{textblock*}
+  % Row 2b (rule + subtitle) — fixed y, width-clamped
+  \begin{textblock*}{10.5cm}(8mm,44mm)
+    \raggedright
+    {\color{accent}\rule{8mm}{0.8pt}}\par
+    \vskip3mm
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+  \end{textblock*}
+  % Row 3 (author + date)
+  \begin{textblock*}{0.6\paperwidth}(8mm,\dimexpr\paperheight-18mm\relax)
+    \raggedright
+    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+    \vskip0.6mm
+    {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+  \end{textblock*}
+  % QR: bottom-right, 4cm-wide slot anchored 8mm in from each edge
+  \begin{textblock*}{4cm}(\dimexpr\paperwidth-8mm-4cm\relax,\dimexpr\paperheight-8mm-2.2cm\relax)
+    \raggedleft
+    \hfill\luhmann@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider --------------------------------------------------
+%
+% Roman-numeral eyebrow in accent + 36pt scshape bold lowercased title +
+% 4cm accent rule. Base's \AtBeginSection hook calls
+% \luhmann@sectiondivider when the sectionslide knob is on.
+
+\def\luhmann@sectiondivider{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \begin{flushleft}
+       \hspace*{8mm}%
+       {\color{accent}\Large\scshape\bfseries\Roman{section}}\par
+       \vskip3em
+       \hspace*{8mm}%
+       {\color{ink}\fontsize{36pt}{40pt}\selectfont\scshape\bfseries%
+        \MakeLowercase{\insertsection}\par}
+       \vskip1.5em
+       \hspace*{8mm}%
+       {\color{accent}\rule{4cm}{0.8pt}}
+     \end{flushleft}
+     \vfill
+   \end{frame}}%
+}
+
+% ---- Footer / progress bar -------------------------------------------
+%
+% Hairline 0.4pt ink20 rule + 1.5pt accent progress fill. The fill is
+% thicker than the hairline so it reads as the intentional progress
+% signal (v2.0's matched-weight design read as a duplicated rule).
+% F8 guard: \inserttotalframenumber can be 0 before .aux settles; we
+% guard the \dimexpr division. F9 guard: \value{section}>0 stays robust
+% across compile passes.
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\scriptsize\scshape\color{ink60}%
+           \ifnum\value{section}>0 \insertsection\fi}%
+          \hfill%
+          {\scriptsize\scshape\color{ink60}%
+           \insertframenumber\,/\,%
+           \ifnum\inserttotalframenumber>0 \inserttotalframenumber\else --\fi}%
+        \end{beamercolorbox}%
+      }%
+      \vskip-1pt
+      \hbox to \paperwidth{%
+        \color{ink20}\rule{\paperwidth}{0.4pt}%
+      }%
+      \vskip-0.4pt
+      \if@luhmann@progress
+        \ifnum\inserttotalframenumber>0
+          \hbox to \paperwidth{%
+            {\color{accent}%
+             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{1.5pt}}%
+            \hfill%
+          }%
+        \fi
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Last slide -------------------------------------------------------
+%
+% Centered wordmark: title repeated in scshape ink60, short accent rule,
+% author + date row. QR + host-only caption pinned to the bottom-right
+% corner with the same safe-margin grid as the title page.
+
+\def\luhmann@lastslide@template{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \centering
+     {\fontsize{20pt}{24pt}\selectfont\scshape\color{ink60}\inserttitle\par}%
+     \vskip1em
+     {\color{accent}\rule{8mm}{0.8pt}}\par
+     \vskip1em
+     {\small\scshape\color{ink60}%
+      \insertauthor\enspace\textperiodcentered\enspace\insertdate\par}%
+     \vfill
+     \begin{textblock*}{4cm}(\dimexpr\paperwidth-8mm-4cm\relax,\dimexpr\paperheight-8mm-2.2cm\relax)
+       \raggedleft
+       \hfill\luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+\endinput

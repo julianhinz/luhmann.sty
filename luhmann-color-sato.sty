@@ -1,0 +1,69 @@
+% luhmann-color-sato.sty — Sato theme palette
+% Cobalt accent on warm-paper canvas. Terracotta accent2 reserved for the
+% last-slide closer. Faint paper2 used by the graph-paper substrate on
+% title / section / last slides.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-sato}[2026/06/14 v3.0 Sato palette]
+
+% ---- Palette (mode-aware) ---------------------------------------------
+
+\ifluhmann@dark
+  \definecolor{paper}{RGB}{14,16,22}
+  \definecolor{paper2}{RGB}{22,25,34}
+  \definecolor{ink}{RGB}{236,234,228}
+  \definecolor{ink60}{RGB}{156,158,164}
+  \definecolor{ink20}{RGB}{54,58,70}
+  \definecolor{accent}{RGB}{108,142,248}
+  \definecolor{accent2}{RGB}{240,132,92}
+  \definecolor{pos}{RGB}{78,170,118}
+  \definecolor{neg}{RGB}{220,100,100}
+  \definecolor{neu}{RGB}{120,160,230}
+\else
+  \definecolor{paper}{RGB}{248,247,244}
+  \definecolor{paper2}{RGB}{242,240,234}
+  \definecolor{ink}{RGB}{18,20,28}
+  \definecolor{ink60}{RGB}{108,112,124}
+  \definecolor{ink20}{RGB}{214,214,210}
+  \definecolor{accent}{RGB}{30,63,176}
+  \definecolor{accent2}{RGB}{214,92,54}
+  \definecolor{pos}{RGB}{34,120,78}
+  \definecolor{neg}{RGB}{176,56,56}
+  \definecolor{neu}{RGB}{48,96,156}
+\fi
+
+% ---- Legacy color aliases (resolved post-palette) ----------------------
+
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Beamer color slots -----------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=paper2}
+\setbeamercolor{block body}{fg=ink, bg=paper2}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+\endinput

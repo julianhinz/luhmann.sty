@@ -1,0 +1,58 @@
+% luhmann-inner-castellano.sty — frame title, lists, blocks
+% Sentence-case throughout. No small caps in chrome. No rules.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-castellano}[2026/06/14 v3.0 castellano inner]
+
+% ---- Frame title -------------------------------------------------------
+
+% 18pt medium, sentence case, tight letterspacing for editorial calm.
+% 2mm vskip above, 4mm below — minimal chrome.
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{\textls[-10]{\insertframetitle}}%
+  \vskip4mm%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists -------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{ink60}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{ink60}\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% ---- Blocks / theorems -------------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC ---------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink60}\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\inserttocsection}%
+  }%
+}
+
+% ---- \heading override (quieter than base default) --------------------
+
+\renewcommand{\heading}[1]{{\Huge\lseries\color{ink}\singlespacing #1}}
+
+\endinput

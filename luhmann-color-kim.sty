@@ -1,0 +1,70 @@
+% luhmann-color-kim.sty — kim theme palette
+% Quiet Indigo accent + 4-step ink ladder (ink / ink70 / ink40 / ink15).
+% Light vs. dark switched via \ifluhmann@dark from luhmann.sty.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-kim}[2026/06/14 v3.0 kim palette]
+
+% ---- Palette -----------------------------------------------------------
+
+\ifluhmann@dark
+  \definecolor{paper}{RGB}{20,22,28}
+  \definecolor{ink}{RGB}{232,230,224}
+  \definecolor{ink70}{RGB}{168,168,175}
+  \definecolor{ink40}{RGB}{112,112,120}
+  \definecolor{ink15}{RGB}{54,55,62}
+  \definecolor{accent}{RGB}{150,165,220}
+  \definecolor{pos}{RGB}{120,180,130}
+  \definecolor{neg}{RGB}{210,110,110}
+  \definecolor{neu}{RGB}{140,160,200}
+\else
+  \definecolor{paper}{RGB}{252,250,247}
+  \definecolor{ink}{RGB}{24,24,27}
+  \definecolor{ink70}{RGB}{82,82,91}
+  \definecolor{ink40}{RGB}{156,156,165}
+  \definecolor{ink15}{RGB}{222,221,218}
+  \definecolor{accent}{RGB}{45,55,115}
+  \definecolor{pos}{RGB}{48,104,72}
+  \definecolor{neg}{RGB}{153,52,52}
+  \definecolor{neu}{RGB}{82,102,138}
+\fi
+
+% Legacy aliases. base.sty's color-slot guard checks for ink60/ink20 —
+% kim uses the wider ink70/ink40/ink15 ladder, so alias the legacy names
+% to the closest kim equivalents so both the guard and any user-body
+% references (example-body.tex uses ink60/ink20 in TikZ) resolve.
+\colorlet{ink60}{ink70}
+\colorlet{ink20}{ink15}
+
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink70}
+\colorlet{LightGray}{ink15}
+
+% ---- Beamer color slots -----------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink70}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink70}
+\setbeamercolor{date}{fg=ink70}
+\setbeamercolor{institute}{fg=ink40}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink70}
+\setbeamercolor{itemize subsubitem}{fg=ink70}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink70}
+\setbeamercolor{enumerate subsubitem}{fg=ink70}
+
+\setbeamercolor{block title}{fg=ink, bg=ink15}
+\setbeamercolor{block body}{fg=ink, bg=ink15}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink70}
+
+\setbeamercolor{footline}{fg=ink40}
+\setbeamercolor{button}{fg=ink70, bg=paper}
+
+\endinput

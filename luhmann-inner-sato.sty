@@ -1,0 +1,81 @@
+% luhmann-inner-sato.sty — Sato theme inner templates
+% Frame title (cobalt block anchor), lists, blocks, theorems, TOC,
+% captions, \cobaltblock primitive.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-sato}[2026/06/14 v3.0 Sato inner templates]
+
+% ---- Cobalt block primitive ------------------------------------------
+%
+% \cobaltblock[width]{height} — exposes the accent rectangle primitive.
+% Default width is 3mm. Used in frame titles and reusable in user layouts.
+\newcommand{\cobaltblock}[2][3mm]{%
+  {\color{accent}\rule[0pt]{#1}{#2}}%
+}
+
+% ---- Frame title -----------------------------------------------------
+%
+% No rule. Slim cobalt block flush-left, 6mm gap, then sentence-case
+% bold Inter title. The block is the anchor (sato round-2: block 12pt,
+% title 13/16, top/bottom \vskip 2mm).
+
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{%
+    \cobaltblock{12pt}%
+    \hskip6mm%
+    \raisebox{1pt}{\bfseries\fontsize{13pt}{16pt}\selectfont\insertframetitle}%
+  }%
+  \vskip2mm%
+}
+\setbeamertemplate{frametitle continuation}{\texttt{[\insertcontinuationcount]}}
+
+% ---- Lists ------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% ---- Blocks / theorems -----------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC --------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\ttfamily\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\ttfamily\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\inserttocsection}%
+  }%
+}
+
+% ---- Captions ---------------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- Centered-figure helper ------------------------------------------
+%
+% Sato-specific \centerfig avoids the \par-leak that bit round-1's
+% \renewcommand{\includegraphics}{\centering ...} approach. Use this
+% inside frames; the base.sty \centergraphics wraps in a center env and
+% is also available.
+\newcommand{\centerfig}[2][]{\centering\includegraphics[#1]{#2}}
+
+\endinput

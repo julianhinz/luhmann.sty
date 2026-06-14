@@ -1,0 +1,264 @@
+% luhmann-outer-sato.sty — Sato theme outer templates
+% Title page, section divider (180pt cobalt numeral), dot-strip footer,
+% last slide (terracotta closer). Loads TikZ + textcase.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-sato}[2026/06/14 v3.0 Sato outer templates]
+
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+% textcase provides \MakeTextUppercase which handles \texttt{...} and
+% other robust commands inside \insertauthor without tripping the LaTeX3
+% \__text_expand_space:w clash. base.sty's \trackcaps already routes
+% through \MakeUppercase; this load is kept for parity with the variant.
+\RequirePackage{textcase}
+
+% ---- Graph-paper substrate -------------------------------------------
+%
+% Faint 1cm graph-paper grid covering the full canvas, using paper2 as
+% the line colour. Light: 0.15pt warm grey on warm paper. Dark: same
+% spec — paper2 is tuned per mode so the grid stays at the same
+% visual weight.
+\newcommand{\sato@graphpaper}[1][paper2]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[#1, line width=0.15pt, opacity=0.9]
+      ($(current page.south west)$) grid[step=1cm]
+      ($(current page.north east)$);
+  \end{tikzpicture}%
+}
+
+% Cobalt-tinted grid for section dividers. Dark mode lifts opacity
+% slightly because deep ink kills contrast against accent.
+\ifluhmann@dark
+  \newcommand{\sato@cobaltgrid}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[accent!28, line width=0.25pt]
+        ($(current page.south west)$) grid[step=1cm]
+        ($(current page.north east)$);
+    \end{tikzpicture}%
+  }
+\else
+  \newcommand{\sato@cobaltgrid}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[accent!18, line width=0.2pt]
+        ($(current page.south west)$) grid[step=1cm]
+        ($(current page.north east)$);
+    \end{tikzpicture}%
+  }
+\fi
+
+% 12mm × 12mm cobalt block flush top-left (title + last slide).
+\newcommand{\sato@cornerblock}[1][accent]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[#1] ($(current page.north west) + (8mm,-8mm)$)
+      rectangle ++(12mm,-12mm);
+  \end{tikzpicture}%
+}
+
+% ---- Framed QR override ----------------------------------------------
+%
+% Replace base's plain \luhmann@qrslot with a framed version: 1pt cobalt
+% rule around the QR module, host-only URL caption underneath, all in a
+% 2.2cm-wide vbox. base.sty's \slidelink populates \insertslidelink and
+% \luhmann@hostvalue; we read both here.
+
+\renewcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \vbox{%
+      \hbox{%
+        \begin{tikzpicture}
+          \node[draw=accent, line width=1pt, inner sep=1.5mm] (qr)
+            {\qrcode[height=1.5cm]{\insertslidelink}};
+        \end{tikzpicture}%
+      }%
+      \vskip1mm
+      \hbox to 2.2cm{\hfil\fontsize{7pt}{8pt}\selectfont\color{ink60}%
+        \luhmann@hostvalue\hfil}%
+    }%
+  \fi
+}
+
+% ---- Title page -------------------------------------------------------
+%
+% Sato round-2 fixed 3-row grid: graph-paper background + cobalt corner
+% block; eyebrow institute row; italic Garamond title + cobalt rule +
+% italic subtitle; author/date (left) + framed QR (right) anchored from
+% the bottom-right via \dimexpr so the cobalt frame can't clip the
+% canvas edges.
+
+\setbeamertemplate{title page}{%
+  \sato@graphpaper%
+  \sato@cornerblock%
+  \vspace*{0.18\paperheight}%
+  \begin{flushleft}%
+    {\usebeamerfont{institute}\color{ink60}\trackcaps{\insertinstitute}\par}%
+    \vskip8mm
+    {\color{ink}\displayitalic{%
+       \fontsize{32pt}{38pt}\selectfont
+       \textls[-15]{\inserttitle}}\par}%
+    \vskip3mm
+    {\color{accent}\rule{6cm}{1.6pt}}\par
+    \vskip4mm
+    {\color{ink60}\fontsize{14pt}{18pt}\selectfont\itshape\insertsubtitle\par}%
+  \end{flushleft}%
+  \begin{textblock*}{0.6\paperwidth}(8mm,0.86\paperheight)
+    {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+     \trackcaps{\insertauthor}\par}%
+    \vskip0.6mm
+    {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+     \trackcaps{\insertdate}\par}%
+  \end{textblock*}
+  \begin{textblock*}{2.2cm}(\dimexpr\paperwidth-10mm-2.2cm\relax,%
+                            \dimexpr\paperheight-10mm-25mm\relax)
+    \raggedright
+    \luhmann@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider -------------------------------------------------
+%
+% Full-bleed cobalt graph paper + 180pt Inconsolata bold cobalt section
+% numeral bleeding off the bottom-left corner (only top half visible) +
+% italic EB Garamond title at numeral cap height + 1.6pt × 4cm cobalt
+% rule below. This is the DELIBERATE display anchor — preserve exactly.
+
+\newlength{\sato@sectiontitlewidth}
+\setlength{\sato@sectiontitlewidth}{0.78\paperwidth}
+
+\renewcommand{\luhmann@sectiondivider}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \sato@cobaltgrid%
+     \begin{tikzpicture}[remember picture, overlay]
+       % 180pt Inconsolata bold numeral, bleeding off bottom-left so
+       % only top half shows. `zi4` is Inconsolata's NFSS family name.
+       \node[anchor=base west, text=accent,
+             font=\fontfamily{zi4}\fontseries{b}\fontsize{180pt}{180pt}\selectfont,
+             inner sep=0pt]
+         (num) at ($(current page.south west) + (8mm,-22mm)$)
+         {\ifnum\value{section}<10 0\fi\arabic{section}};
+       % Italic EB Garamond title, baseline-anchored to numeral cap top.
+       % Wrapped in a minipage so the \fontfamily switch survives line
+       % breaks (TikZ `text width` nodes eat font-switch macros).
+       \node[anchor=base west, text=ink, inner sep=0pt]
+         (title) at ($(current page.south west) + (0.30\paperwidth,38mm)$)
+         {\begin{minipage}[t]{\sato@sectiontitlewidth}\raggedright
+          \displayitalic{\fontsize{44pt}{48pt}\selectfont\insertsection}%
+          \end{minipage}};
+       % Cobalt rule below the title, anchored to title.south west.
+       \draw[accent, line width=1.6pt]
+         ($(title.south west) + (0,-2mm)$) -- ++(4cm,0);
+     \end{tikzpicture}
+   \end{frame}}%
+}
+
+% ---- Footer: dot-strip progress --------------------------------------
+%
+% N dots across the bottom margin, capped at 24. Current frame's dot is
+% filled cobalt at 2pt radius; others are ink20 at 1pt. Section name
+% (caps, tracked) to the left; `04 / 11` in mono to the right. Down-
+% samples when \inserttotalframenumber > 24.
+%
+% Implementation uses \count registers + integer \numexpr — the round-2
+% performance fix. The old pgfmath/\edef approach (a) ran inside the
+% footer template every shipout, (b) tripped on \inserttotalframenumber
+% not surviving \edef.
+
+\newcount\sato@total
+\newcount\sato@curr
+\newcount\sato@n
+\newcount\sato@i
+\newcount\sato@mapped
+
+\newcommand{\sato@dotstrip}{%
+  \begingroup
+  \sato@total=\inserttotalframenumber\relax
+  \sato@curr=\insertframenumber\relax
+  % Divide-by-zero guard: \inserttotalframenumber is 0 on the first
+  % pass before .aux settles — bail to an empty strip in that case.
+  \ifnum\sato@total>0
+    \ifnum\sato@total>24 \sato@n=24 \else \sato@n=\sato@total \fi
+    \begin{tikzpicture}[baseline=0pt, y=0pt]
+      \sato@i=1
+      \loop\ifnum\sato@i<\numexpr\sato@n+1\relax
+        % Map dot index i -> frame index: mapped = round((i-0.5)*total/n)
+        % = ((2i-1)*total + n) / (2n) as integer arithmetic.
+        \sato@mapped=\numexpr (2*\sato@i - 1) * \sato@total + \sato@n\relax
+        \divide\sato@mapped by \numexpr 2*\sato@n\relax
+        \ifnum\sato@mapped<1 \sato@mapped=1 \fi
+        \ifnum\sato@mapped=\sato@curr
+          \fill[accent] ({(\the\sato@i-1)*4pt}, 0) circle (2pt);
+        \else
+          \fill[ink20] ({(\the\sato@i-1)*4pt}, 0) circle (1pt);
+        \fi
+        \advance\sato@i by 1
+      \repeat
+    \end{tikzpicture}%
+  \fi
+  \endgroup
+}
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=2ex,leftskip=8mm,rightskip=10mm]{footline}%
+          {\fontsize{7.5pt}{9pt}\selectfont\color{ink60}%
+           \ifnum\value{section}>0 \trackcaps{\insertsection}\fi}%
+          \hfill%
+          \if@luhmann@progress
+            \raisebox{1pt}{\sato@dotstrip}%
+          \fi
+          \hfill%
+          {\fontsize{7.5pt}{9pt}\selectfont\ttfamily\color{ink60}%
+           \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
+           \ifnum\inserttotalframenumber>0
+             \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
+           \else --\fi}%
+        \end{beamercolorbox}%
+      }%
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Last slide ------------------------------------------------------
+%
+% Mirrors the title page composition (graph paper + cobalt corner block
+% + italic-serif title) but the rule below is TERRACOTTA (accent2) — the
+% single permitted use of accent2 in the variant, signalling "the deck
+% has closed". Do not introduce accent2 anywhere else.
+
+\renewcommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \sato@graphpaper%
+     \sato@cornerblock%
+     \vspace*{0.18\paperheight}%
+     \begin{flushleft}%
+       {\usebeamerfont{institute}\color{ink60}%
+        \trackcaps{\insertinstitute}\par}%
+       \vskip10mm
+       {\color{ink}\displayitalic{%
+          \fontsize{32pt}{38pt}\selectfont
+          \textls[-15]{\inserttitle}}\par}%
+       \vskip3mm
+       {\color{accent2}\rule{6cm}{1.6pt}}\par
+       \vskip6mm
+       {\fontsize{10pt}{14pt}\selectfont\color{ink60}%
+        \trackcaps{\insertauthor}\enspace\textperiodcentered\enspace%
+        \trackcaps{\insertdate}\par}%
+     \end{flushleft}%
+     \vfill
+     \begin{textblock*}{2.2cm}(\dimexpr\paperwidth-10mm-2.2cm\relax,%
+                               \dimexpr\paperheight-10mm-25mm\relax)
+       \raggedright
+       \luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+\endinput

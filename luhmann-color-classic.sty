@@ -1,0 +1,68 @@
+% luhmann-color-classic.sty — palette for the classic theme (v1 evolution)
+% Provides paper / ink / ink60 / ink20 / accent / pos / neg / neu in both
+% light and dark modes, plus the Beamer color-slot wiring that consumes
+% them. BielefeldGreen is the v1 signature accent; the desaturated
+% forest / oxblood / slate triplet is the v1 identity for pos/neg/neu.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-classic}[2026/06/14 v3.0 classic palette]
+
+% ---- Palette ----------------------------------------------------------
+
+\ifluhmann@dark
+  % Warm near-black canvas, cream foreground, lifted BielefeldGreen
+  \definecolor{paper}{RGB}{22,22,24}
+  \definecolor{ink}{RGB}{232,230,224}
+  \definecolor{ink60}{RGB}{150,148,142}
+  \definecolor{ink20}{RGB}{70,68,66}
+  % Pure BielefeldGreen reads black on warm-black; raise luminance ~30%
+  % and add a touch of yellow for body-on-dark legibility.
+  \definecolor{accent}{RGB}{78,168,108}
+  \definecolor{pos}{RGB}{120,180,130}
+  \definecolor{neg}{RGB}{210,110,110}
+  \definecolor{neu}{RGB}{120,160,210}
+\else
+  \definecolor{paper}{RGB}{250,249,246}
+  \definecolor{ink}{RGB}{28,28,30}
+  \definecolor{ink60}{RGB}{110,110,115}
+  \definecolor{ink20}{RGB}{210,208,202}
+  \definecolor{accent}{RGB}{0,102,51}    % BielefeldGreen
+  \definecolor{pos}{RGB}{47,109,62}      % forest
+  \definecolor{neg}{RGB}{158,52,52}      % oxblood
+  \definecolor{neu}{RGB}{42,84,130}      % slate
+\fi
+
+% Legacy aliases for older decks / user TikZ
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Beamer canvas + color slots --------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+\endinput

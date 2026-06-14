@@ -1,0 +1,76 @@
+% luhmann-inner-voss.sty — v3.0 voss inner templates
+% Frame title (left-rail accent block), lists, blocks, theorems, TOC,
+% caption styling, \datum helper, \heading override.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-voss}[2026/06/14 v3.0 voss inner templates]
+
+% ---- Margins ----------------------------------------------------------
+% Horizontal margins kept tight; footer-safe band added by outer.
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+
+% ---- Frame title ------------------------------------------------------
+% Left-rail design: 2pt × 5mm accent vertical bar, then small-caps title.
+% No hairline rule. (Small caps appear here and ONLY here — the title /
+% subtitle on the title slide deliberately do NOT use scshape.)
+
+\setbeamertemplate{frametitle}{%
+  \vskip1.5mm%
+  \hbox{%
+    {\color{accent}\rule[-1mm]{2pt}{5mm}}%
+    \hskip3mm
+    {\color{ink}\scshape\usebeamerfont{frametitle}\insertframetitle}%
+  }%
+  \vskip2.5mm%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Lists ------------------------------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textperiodcentered}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\sbseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% ---- Blocks / theorems ------------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC --------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\ttfamily\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\ttfamily\small\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\inserttocsection}%
+  }%
+}
+
+% ---- Captions ---------------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- \datum (inline mono+accent data wrapper) -------------------------
+
+\newcommand{\datum}[1]{{\ttfamily\color{accent}#1}}
+
+% ---- \heading legacy override -----------------------------------------
+
+\renewcommand{\heading}[1]{{\Huge\bfseries\color{ink}\singlespacing #1}}
+
+\endinput

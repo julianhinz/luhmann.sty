@@ -1,0 +1,177 @@
+% luhmann-outer-voss.sty — v3.0 voss outer templates
+% Title page (top-left anchored, left-rail accent bar, QR lower-right),
+% section divider (mono §nn + sentence-case bold), footer + progress bar,
+% lastslide (mirror of title page).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-voss}[2026/06/14 v3.0 voss outer templates]
+
+% ---- Footer-safe band -------------------------------------------------
+% Reserve 10mm above the footline template. Combined with the mono row
+% (~4mm) + progress rule (1.6pt) this gives a ~14mm cordon sanitaire.
+\addtobeamertemplate{footline}{\vskip10mm}{}
+
+% ---- QR slot override -------------------------------------------------
+% Voss styling: mono Inconsolata caption in ink60, host-only (from base's
+% \luhmann@hostvalue, populated by \slidelink). Used by title + lastslide.
+\renewcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \vbox{%
+      \hbox{\qrcode[height=1.4cm]{\insertslidelink}}%
+      \vskip1.5mm
+      \hbox to 1.4cm{\fontsize{7pt}{8pt}\selectfont\ttfamily\color{ink60}%
+        \hfil\luhmann@hostvalue\hfil}%
+    }%
+  \fi
+}
+
+% ---- Title page -------------------------------------------------------
+% Top-left anchored. Sentence-case bold title (no scshape, no lowercasing).
+% Vertical accent bar at title cap-height. QR bottom-right with host-only
+% caption underneath. Mono author/date row bottom-left.
+%
+%   row 1 (top, y=12mm)              : institute (mono, ink60)
+%   row 2 (mid, y=30mm)              : title cluster (2pt × 8mm accent bar
+%                                      + title + subtitle), width clamped
+%                                      to 9.5cm — never enters QR column
+%   row 3 (bot, y=paperheight-7mm)   : author · date (mono, lower-left)
+%   QR    (lower-right, fixed grid)  : 4cm-wide block
+
+\setbeamertemplate{title page}{%
+  % Row 1: institute at top-left, mono
+  \begin{textblock*}{0.7\paperwidth}(8mm,12mm)
+    \raggedright
+    {\ttfamily\color{ink60}\fontsize{8pt}{10pt}\selectfont\insertinstitute}
+  \end{textblock*}
+  % Row 2: title cluster — left-rail accent bar + title + subtitle
+  \begin{textblock*}{9.5cm}(8mm,30mm)
+    \raggedright
+    \hbox{%
+      {\color{accent}\rule[0pt]{2pt}{8mm}}%
+      \hskip5mm
+      \begin{minipage}[t]{\dimexpr9.5cm-7mm\relax}
+        \raggedright
+        {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+        \vskip4mm
+        {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+      \end{minipage}%
+    }
+  \end{textblock*}
+  % Row 3: author + date bottom-left, mono, middot-separated
+  \begin{textblock*}{0.6\paperwidth}(8mm,\dimexpr\paperheight-7mm\relax)
+    \raggedright
+    {\ttfamily\color{ink60}\fontsize{8pt}{10pt}\selectfont%
+     \insertauthor\enspace\textperiodcentered\enspace\insertdate}
+  \end{textblock*}
+  % QR: lower-right, fixed grid, 4cm wide
+  \begin{textblock*}{4cm}(\dimexpr\paperwidth-8mm-4cm\relax,\dimexpr\paperheight-12mm-2cm\relax)
+    \raggedleft
+    \luhmann@qrslot
+  \end{textblock*}
+}
+
+% ---- Section tracking -------------------------------------------------
+% Footer eyebrow shows current section name; empty before any \section.
+\providecommand{\insertsection}{}
+\newcommand{\voss@footersection}{%
+  \ifnum\value{section}>0 \insertsection\fi%
+}
+
+% ---- Section divider --------------------------------------------------
+% Top-left: §nn in mono accent. Vertically centered: big sentence-case
+% bold title. No trailing rule — the numeral does the rule's job.
+
+\renewcommand{\luhmann@sectiondivider}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     % Mono §nn prefix top-left
+     \begin{textblock*}{0.5\paperwidth}(8mm,12mm)
+       \raggedright
+       {\ttfamily\color{accent}\fontsize{11pt}{13pt}\selectfont%
+        \S\,\ifnum\value{section}<10 0\fi\arabic{section}}
+     \end{textblock*}
+     % Big sentence-case bold title vertically centered (44pt).
+     \vfill
+     \begin{flushleft}
+       \hspace*{8mm}%
+       {\color{ink}\fontsize{44pt}{48pt}\selectfont\bfseries%
+        \insertsection\par}
+     \end{flushleft}
+     \vfill
+     \vskip3em
+   \end{frame}}%
+}
+
+% ---- Footer / progress bar --------------------------------------------
+% 1.6 pt accent fill from left. Above it: a mono row — section eyebrow
+% left, "nn / NN" right.
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink60}\voss@footersection}%
+          \hfill%
+          {\ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+            \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
+            \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip0pt
+      \if@luhmann@progress
+        % Guard against \inserttotalframenumber=0 on first single-pass compiles.
+        \ifnum\inserttotalframenumber>0
+          \hbox to \paperwidth{%
+            {\color{accent}%
+             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{1.6pt}}%
+            \hfill%
+          }%
+        \fi
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Last slide -------------------------------------------------------
+% Mirror of title page composition. Same left-rail bar, ink60 title in
+% 18pt, mono author/date, bottom-right QR. No "thank you."
+
+\renewcommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     % Institute at top-left for symmetry
+     \begin{textblock*}{0.7\paperwidth}(8mm,12mm)
+       \raggedright
+       {\ttfamily\color{ink60}\fontsize{8pt}{10pt}\selectfont\insertinstitute}
+     \end{textblock*}
+     % Title cluster: vertical accent bar + ink60 18pt title
+     \begin{textblock*}{9.5cm}(8mm,32mm)
+       \raggedright
+       \hbox{%
+         {\color{accent}\rule[0pt]{2pt}{7mm}}%
+         \hskip6mm
+         \begin{minipage}[t]{\dimexpr9.5cm-8mm\relax}
+           \raggedright
+           {\color{ink60}\fontsize{18pt}{22pt}\selectfont\inserttitle\par}
+         \end{minipage}%
+       }
+     \end{textblock*}
+     % Author + date bottom-left in mono
+     \begin{textblock*}{0.6\paperwidth}(8mm,\dimexpr\paperheight-7mm\relax)
+       \raggedright
+       {\ttfamily\color{ink60}\fontsize{8pt}{10pt}\selectfont%
+        \insertauthor\enspace\textperiodcentered\enspace\insertdate}
+     \end{textblock*}
+     % QR: lower-right, mirrors the title page
+     \begin{textblock*}{4cm}(\dimexpr\paperwidth-8mm-4cm\relax,\dimexpr\paperheight-12mm-2cm\relax)
+       \raggedleft
+       \luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+\endinput

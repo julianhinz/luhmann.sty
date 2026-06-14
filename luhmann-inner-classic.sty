@@ -1,0 +1,65 @@
+% luhmann-inner-classic.sty — frametitle, lists, blocks for classic theme
+% Owns the v1-signature lowercased-small-caps frame title with hairline
+% rule, the accent en-dash itemize bullet, and the ink20-tinted block
+% templates. Sizes for these slots live in luhmann-font-classic.sty.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-inner-classic}[2026/06/14 v3.0 classic inner]
+
+% ---- Frame title ------------------------------------------------------
+%
+% v1 signature: lowercased small-caps title with a thin ink20 rule.
+% F4 calibration: 2mm vskip top + 2mm vskip bottom before the rule.
+
+\setbeamertemplate{frametitle}{%
+  \vskip2mm%
+  \hbox{\scshape\large\MakeLowercase{\insertframetitle}}%
+  \vskip2mm%
+  {\color{ink20}\hrule height 0.4pt}%
+}
+\setbeamertemplate{frametitle continuation}{[\insertcontinuationcount]}
+
+% ---- Itemize / enumerate bullets -------------------------------------
+
+\setbeamertemplate{itemize item}{\color{accent}\textendash}
+\setbeamertemplate{itemize subitem}{\color{ink60}\textbullet}
+\setbeamertemplate{itemize subsubitem}{\color{ink60}\textendash}
+\setbeamertemplate{enumerate item}{\color{accent}\scshape\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{ink60}\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\color{ink60}\roman{enumiii}.}
+
+% ---- Blocks / theorems -----------------------------------------------
+
+\setbeamertemplate{blocks}[default]
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+% ---- TOC --------------------------------------------------------------
+
+\setbeamertemplate{section in toc}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{accent}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\large\inserttocsection}%
+  }%
+}
+\setbeamertemplate{section in toc shaded}{%
+  \par\medskip
+  \hbox{%
+    \hbox to 2.5em{\color{ink20}\small\scshape\bfseries\,\inserttocsectionnumber\hfil}%
+    \hskip0.5em
+    {\color{ink60}\large\MakeLowercase{\inserttocsection}}%
+  }%
+}
+
+% ---- \heading override -----------------------------------------------
+%
+% Base provides a Huge\bfseries fallback; classic overrides with the
+% scshape lowercased ink voice that matches the frame title.
+
+\renewcommand{\heading}[1]{{\Huge\scshape\color{ink}\singlespacing\MakeLowercase{#1}}}
+
+\endinput

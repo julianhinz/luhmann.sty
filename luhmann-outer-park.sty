@@ -1,0 +1,125 @@
+% luhmann-outer-park.sty — Park theme outer templates
+% Title page, section divider, footer/progress, last slide.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-park}[2026/06/14 v3.0 Park outer templates]
+
+% ---- Title page -------------------------------------------------------
+%
+% Low-left anchored composition: institute eyebrow, italic Garamond title,
+% 8mm terra-cotta rule, italic subtitle, then author/date row with QR slot
+% pulled flush right.
+
+\setbeamertemplate{title page}{%
+  \vbox{}\vfill
+  \begin{flushleft}%
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+    \vskip6mm
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\itshape\inserttitle\par}%
+    \vskip4mm
+    {\color{accent}\rule{8mm}{0.4pt}}\par
+    \vskip4mm
+    {\usebeamerfont{subtitle}\color{ink60}\insertsubtitle\par}%
+    \vskip10mm
+    \noindent
+    \begin{minipage}[b]{0.68\textwidth}
+      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+      \vskip0.5mm
+      {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[b]{0.28\textwidth}
+      \raggedleft
+      \luhmann@qrslot
+    \end{minipage}%
+  \end{flushleft}%
+  \vskip3mm
+}
+
+% ---- Section divider --------------------------------------------------
+%
+% Vertical 60% from top, flush left at 8 mm: Roman numeral eyebrow in
+% accent (bumped to 16pt small-caps bold so it survives projection), then
+% Garamond italic title at 30pt. No rule below.
+\renewcommand{\luhmann@sectiondivider}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vspace*{0.45\paperheight}%
+     \begin{flushleft}
+       \hspace*{8mm}%
+       {\color{accent}\fontsize{16pt}{18pt}\selectfont\scshape\bfseries\Roman{section}}\par
+       \vskip0.8em
+       \hspace*{8mm}%
+       {\color{ink}\fontsize{30pt}{34pt}\selectfont\itshape%
+        \insertsection\par}
+     \end{flushleft}
+     \vfill
+   \end{frame}}%
+}
+
+% ---- Footer / progress bar --------------------------------------------
+
+\if@luhmann@footer
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      % F1: lead-in vskip reserves breathing room above the footer band so
+      % body content can't physically collide with the rule + hairline.
+      \vskip3mm
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
+          {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}%
+            \ifx\insertsection\@empty\else\insertsection\fi}%
+          \hfill%
+          {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip-1pt
+      % hairline + progress fill
+      \hbox to \paperwidth{%
+        \color{ink20}\rule{\paperwidth}{0.4pt}%
+      }%
+      \vskip-0.6pt
+      \if@luhmann@progress
+        % F8: guard against first-pass divide-by-zero when
+        % \inserttotalframenumber hasn't been read from the .aux yet.
+        \ifnum\inserttotalframenumber>0
+          \hbox to \paperwidth{%
+            {\color{accent}%
+             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.6pt}}%
+            \hfill%
+          }%
+        \fi
+      \fi
+    \fi
+  }
+\else
+  \setbeamertemplate{footline}{}
+\fi
+
+% ---- Last slide -------------------------------------------------------
+%
+% Centered axis: Garamond italic title at 18pt in ink60, 8 mm terra cotta
+% rule centered below, author · date row, QR centered under that.
+\renewcommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \centering
+     {\fontsize{18pt}{22pt}\selectfont\itshape\color{ink60}\inserttitle\par}%
+     \vskip1em
+     {\color{accent}\rule{8mm}{0.4pt}}\par
+     \vskip1em
+     {\scriptsize\scshape\color{ink60}%
+      \insertauthor\enspace\textperiodcentered\enspace\insertdate\par}%
+     \vskip2em
+     \ifx\insertslidelink\@empty\else
+       \qrcode[height=1.5cm]{\insertslidelink}\par
+       \vskip1mm
+       {\tiny\color{ink60}\luhmann@hostvalue}\par
+     \fi
+     \vfill
+   \end{frame}}%
+}
+
+\endinput

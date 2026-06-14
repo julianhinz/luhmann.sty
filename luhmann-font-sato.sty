@@ -1,0 +1,81 @@
+% luhmann-font-sato.sty — Sato theme fonts
+% Inter (sans body) + EB Garamond italic (display, exposed via
+% \displayitalic) + Inconsolata (mono). Euler math comes from base.sty.
+%
+% Inter's semibold (sb) weight backs \textsb. EB Garamond is loaded only
+% so \displayitalic{...} can switch into Garamond italic for title-page
+% and section-divider display use without polluting body text.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-sato}[2026/06/14 v3.0 Sato fonts]
+
+\usefonttheme{professionalfonts}
+
+% ---- Font families ----------------------------------------------------
+
+% Body sans: Inter (set as default sans + default family via sfdefault)
+\RequirePackage[sfdefault]{inter}
+
+% Display serif: EB Garamond — used only via \displayitalic{...}.
+\RequirePackage{ebgaramond}
+
+% Mono: Inconsolata (pdflatex-compatible; JetBrains Mono is OTF-only).
+\RequirePackage{inconsolata}
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{url}
+
+% Scope ligature suppression to the Inter body family — base.sty already
+% does a global pass, this is the explicit per-family hook the variant
+% inherited from sato's round-2 fix.
+\DisableLigatures[f]{encoding = T1, family = Inter-LF}
+
+% ---- Semibold helper --------------------------------------------------
+
+% Inter ships a true semibold weight.
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+
+% ---- Display-italic helper -------------------------------------------
+
+% \displayitalic{...} — switch into EB Garamond italic for display use only.
+% Used by the title page, section divider, and last slide.
+\newcommand{\displayitalic}[1]{{\fontfamily{EBGaramond-LF}\selectfont\itshape #1}}
+
+% ---- Beamer font slots -----------------------------------------------
+
+% Title page (sato round-2: title 44pt -> 32pt, italic rendered manually
+% via \displayitalic so beamer's slot only governs chrome).
+\setbeamerfont{title}{size=\fontsize{32pt}{38pt}\selectfont}
+\setbeamerfont{subtitle}{size=\fontsize{16pt}{20pt}\selectfont, shape=\itshape}
+\setbeamerfont{author}{size=\scriptsize}
+\setbeamerfont{date}{size=\scriptsize}
+\setbeamerfont{institute}{size=\scriptsize}
+
+% Frame title (sato round-2: 15pt -> 13pt).
+\setbeamerfont{frametitle}{series=\bfseries, size=\fontsize{13pt}{16pt}\selectfont}
+
+% Itemize / enumerate body (sato round-2: 10/13 — reads at 4m).
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+% Block title — Inter semibold.
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+% ---- Caption styling --------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- Frame geometry knobs --------------------------------------------
+
+% Sato round-2: left tight (hosts the cobalt-block frame-title anchor),
+% right slightly larger; 14mm footer-safe band hosts the dot-strip.
+\setbeamersize{text margin left=8mm, text margin right=10mm}
+\@ifundefined{beamer@bottommargin}{}{\setlength\beamer@bottommargin{14mm}}
+
+% ---- \heading override ----------------------------------------------
+
+\renewcommand{\heading}[1]{{\Huge\itshape\color{ink}\singlespacing #1}}
+
+\endinput

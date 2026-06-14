@@ -1,0 +1,75 @@
+% luhmann-color-studio.sty — Studio theme palette
+% Binary palette: warm off-white surface + near-black ink.
+% Mode-aware via \ifluhmann@dark — the two colors swap roles.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-color-studio}[2026/06/14 v3.0 Studio palette]
+
+% ---- Binary palette ----------------------------------------------------
+%
+% Studio is a strict two-color world:
+%   offwhite  = #F5F2EC  (warm off-white)
+%   nearblack = #1C1C1C  (near-black)
+%
+% In [light] mode (default): paper = offwhite, ink = nearblack
+% In [dark]  mode:           paper = nearblack, ink = offwhite
+
+\definecolor{offwhite}{HTML}{F5F2EC}
+\definecolor{nearblack}{HTML}{1C1C1C}
+
+\ifluhmann@dark
+  \colorlet{paper}{nearblack}
+  \colorlet{ink}{offwhite}
+\else
+  \colorlet{paper}{offwhite}
+  \colorlet{ink}{nearblack}
+\fi
+
+% Semantic ladder on top of the binary
+\colorlet{ink60}{ink!60!paper}
+\colorlet{ink40}{ink!40!paper}
+\colorlet{ink20}{ink!20!paper}
+\colorlet{hairline}{ink!25!paper}   % the signature 25% rule
+
+% accent in Studio == ink (the high-contrast half of the binary)
+\colorlet{accent}{ink}
+
+% Semantic alert palette — sober tints picked to coexist with the binary.
+\definecolor{pos}{HTML}{4F7A4A}        % sober green
+\definecolor{neg}{HTML}{8B2E2E}        % oxblood
+\definecolor{neu}{HTML}{4A5A6B}        % slate
+
+% Legacy aliases consumed by base.sty (BlackGray / DarkGray / LightGray) and
+% by older decks that still reference ink60 by name.
+\colorlet{BlackGray}{ink}
+\colorlet{DarkGray}{ink60}
+\colorlet{LightGray}{ink20}
+
+% ---- Beamer color slots -----------------------------------------------
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{subtitle}{fg=ink60}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{author}{fg=ink60}
+\setbeamercolor{date}{fg=ink60}
+\setbeamercolor{institute}{fg=ink60}
+
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=ink60}
+\setbeamercolor{itemize subsubitem}{fg=ink60}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{enumerate subitem}{fg=ink60}
+\setbeamercolor{enumerate subsubitem}{fg=ink60}
+
+\setbeamercolor{block title}{fg=ink, bg=ink20}
+\setbeamercolor{block body}{fg=ink, bg=ink20}
+
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{section in toc shaded}{fg=ink60}
+
+\setbeamercolor{footline}{fg=ink60}
+\setbeamercolor{button}{fg=ink60, bg=paper}
+
+\endinput

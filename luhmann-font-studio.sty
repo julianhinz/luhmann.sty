@@ -1,0 +1,66 @@
+% luhmann-font-studio.sty — Studio theme fonts
+% OpenSans (with ExtraBold "eb" weight as Barlow Black substitute) for display
+% and body; IBM Plex Mono for metadata / chrome only.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-studio}[2026/06/14 v3.0 Studio fonts]
+
+\usefonttheme{professionalfonts}
+
+% Body sans — OpenSans is the pdflatex stand-in for Barlow. Carries an
+% ExtraBold weight (series=eb) used as the "black 900" display weight.
+\usepackage[default]{opensans}
+
+% Plex Mono for chrome (footer, lockup, eyebrows, numerals). Scaled down so
+% it sits visually on OpenSans body x-height.
+\usepackage[scale=0.9]{plex-mono}
+
+\usepackage[T1]{fontenc}
+\usepackage{url}
+
+% ---- Weight axis helpers ----------------------------------------------
+%
+% \sbseries / \textsb = semibold (sb = 600 in OpenSans).
+% \blkseries / \textblk = ExtraBold (eb), used for display titles — the
+% Barlow 900 stand-in that defines Studio's type-as-graphic-mass look.
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+\DeclareRobustCommand{\blkseries}{\fontseries{eb}\selectfont}
+\DeclareTextFontCommand{\textblk}{\blkseries}
+
+% Scope ligature disable to the body OpenSans family only — leaves
+% captions, mono, third-party fonts untouched.
+\DisableLigatures[f]{encoding = *, family = OpenSans-TLF}
+
+% ---- Beamer fonts -----------------------------------------------------
+
+% Frame title — set the font slot; the template (in inner) handles
+% \trackcaps + tight tracking. ExtraBold display weight.
+\setbeamerfont{frametitle}{series=\blkseries, size=\fontsize{18pt}{22pt}\selectfont}
+
+% Body text — small + tight leading for 16:9 density without overflow.
+\setbeamerfont{normal text}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{9pt}{12pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{9pt}{12pt}\selectfont}
+
+% Blocks
+\setbeamerfont{block title}{series=\blkseries, size=\normalsize}
+
+% Title page — large display + tiny mono metadata for the lockup.
+\setbeamerfont{title}{size=\fontsize{40pt}{44pt}\selectfont, series=\blkseries}
+\setbeamerfont{subtitle}{size=\fontsize{14pt}{18pt}\selectfont, series=\mdseries}
+\setbeamerfont{author}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{date}{size=\fontsize{8pt}{10pt}\selectfont}
+\setbeamerfont{institute}{size=\fontsize{8pt}{10pt}\selectfont}
+
+% Override base's \heading shell — type-as-mass on the slide body.
+\renewcommand{\heading}[1]{%
+  {\blkseries\fontsize{28pt}{32pt}\selectfont\color{accent}%
+   \textls[-30]{\trackcaps{#1}}}%
+}
+
+% \datum — small mono inline accent (used in body text)
+\providecommand{\datum}[1]{{\ttfamily\color{accent}#1}}
+
+\endinput

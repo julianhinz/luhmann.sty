@@ -1,0 +1,65 @@
+% luhmann-font-classic.sty — fonts + size table for the classic theme
+% Source Sans Pro body + Source Code Pro mono + Euler math (the v1
+% signature). Math packages live in luhmann-base.sty already; here we
+% load only the text font families and define the Beamer font slots.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-font-classic}[2026/06/14 v3.0 classic fonts]
+
+% ---- Font families ----------------------------------------------------
+
+\usefonttheme{professionalfonts}
+\RequirePackage{sourcesanspro}
+\RequirePackage{sourcecodepro}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{url}
+
+% Ligature suppression scoped to the body family (Source Sans Pro LF).
+% Base already runs a global \DisableLigatures[f]{encoding=*, family=*}
+% so we don't need to repeat it here — but keep this hook in case the
+% base policy ever loosens.
+\DisableLigatures[f]{encoding = T1, family = SourceSansPro-LF}
+
+% ---- Semibold helper --------------------------------------------------
+
+% Source Sans Pro ships a true semibold weight. \sbseries selects it;
+% \textsb wraps it for inline use and overrides base's bold-fallback.
+\DeclareRobustCommand{\sbseries}{\fontseries{sb}\selectfont}
+\renewcommand{\textsb}[1]{{\sbseries #1}}
+
+% ---- Beamer font slots -----------------------------------------------
+
+% Title page — F5 calibration from variants/classic.sty: title 26pt,
+% subtitle 13pt, both small-caps; subtitle a clear step below the title
+% so it cannot visually compete.
+\setbeamerfont{title}{size=\fontsize{26pt}{30pt}\selectfont, series=\scshape\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{13pt}{16pt}\selectfont, series=\scshape}
+\setbeamerfont{author}{size=\small, series=\scshape}
+\setbeamerfont{date}{size=\small, series=\scshape}
+\setbeamerfont{institute}{size=\scriptsize, series=\scshape}
+
+% Frame title — F3: \large (down from \Large) so the baseline lands
+% near 12–14mm from the top edge.
+\setbeamerfont{frametitle}{series=\scshape, size=\large}
+
+% Itemize / enumerate body — F2: 10/13 reads cleanly at 4m projection
+% and leaves room for multi-line items inside the footer-safe zone.
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{10pt}{13pt}\selectfont}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\fontsize{10pt}{13pt}\selectfont}
+
+% Block title — semibold via Source Sans Pro's sb weight.
+\setbeamerfont{block title}{series=\sbseries, size=\normalsize}
+
+% ---- Caption styling --------------------------------------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
+% ---- Frame geometry knobs --------------------------------------------
+
+% F1: reserve a 12mm footer-safe zone so itemize text can't run into
+% the footer hairline. Side margins at 8mm match the title-page grid.
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\@ifundefined{beamer@bottommargin}{}{\setlength\beamer@bottommargin{12mm}}
+
+\endinput

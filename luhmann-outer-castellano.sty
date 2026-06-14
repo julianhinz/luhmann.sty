@@ -1,0 +1,166 @@
+% luhmann-outer-castellano.sty — title page, section divider, footer, lastslide
+% Sentence case, generous white space, no chrome by default.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{luhmann-outer-castellano}[2026/06/14 v3.0 castellano outer]
+
+% ---- Castellano-local QR slot -----------------------------------------
+% Base.sty's default \luhmann@qrslot is 1.4cm + a host caption.
+% Castellano uses a quieter 1.2cm QR with no caption.
+
+\renewcommand{\luhmann@qrslot}{%
+  \ifx\insertslidelink\empty\else
+    \hbox{\qrcode[height=1.2cm]{\insertslidelink}}%
+  \fi
+}
+
+% ---- Eyebrow helper (small-caps + microtype letterspacing) ------------
+% Uses small caps with +200 tracking, equivalent to the original
+% \MakeUppercase eyebrow but L3-safe against Beamer's \insertinstitute
+% def-token contents.
+
+\newcommand{\luhmann@castellano@eyebrow}[2]{%
+  \begingroup
+    \microtypecontext{tracking=true}%
+    \textls[200]{\scshape #1\enspace\textperiodcentered\enspace #2}%
+  \endgroup
+}
+
+% ---- Title page -------------------------------------------------------
+%
+% Fixed 5-textblock grid on the 90mm canvas (paper = 160x90mm, 169
+% aspect). Each row owns a guaranteed band; no row can spill.
+%
+%   Row 1  eyebrow         y = 12mm           (institute · date)
+%   Row 2a title           y = 24mm top       (40pt light, parboxed at 82%)
+%   Row 2b subtitle        y = 65mm bottom    (16pt, bottom-anchored)
+%   Row 3a author          y = 78mm
+%   Row 3b QR              y = 70..82mm corner
+
+\setbeamertemplate{title page}{%
+  \vbox{}%
+  % Row 1 — eyebrow.
+  \begin{textblock*}{\dimexpr\paperwidth-28mm\relax}(14mm,12mm)
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\selectfont
+     \luhmann@castellano@eyebrow{\insertinstitute}{\insertdate}}%
+  \end{textblock*}
+  % Row 2a — title, top-anchored at y=24mm, parboxed at 82% paperwidth
+  % so long titles wrap to two lines inside the row 2 band.
+  \begin{textblock*}{0.82\paperwidth}(14mm,24mm)
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\lseries%
+      \raggedright\textls[-20]{\inserttitle}\par}%
+  \end{textblock*}
+  % Row 2b — subtitle, BOTTOM-anchored at y=65mm via [0,1] anchor.
+  \begin{textblock*}{0.82\paperwidth}[0,1](14mm,65mm)
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}%
+      \raggedright\insertsubtitle\par}%
+  \end{textblock*}
+  % Row 3a — author, anchored at y=78mm, left.
+  \begin{textblock*}{0.6\paperwidth}(14mm,78mm)
+    {\usebeamerfont{author}\color{ink60}\insertauthor}%
+  \end{textblock*}
+  % Row 3b — QR top-left at (140mm,70mm) → bottom-right at (152mm,82mm),
+  % giving 8mm margin from right and bottom edges.
+  \begin{textblock*}{2cm}(140mm,70mm)
+    \luhmann@qrslot
+  \end{textblock*}
+}
+
+% ---- Section divider ---------------------------------------------------
+% Eyebrow "SECTION N" small-caps + 60pt light sentence-case title,
+% vertically centered, left-anchored at 14mm (text-margin natural left
+% edge — plain frames retain \setbeamersize text margins, so no extra
+% \hspace*).
+
+\def\luhmann@sectiondivider{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \begin{flushleft}
+       \begingroup
+         \color{ink60}\fontsize{8pt}{10pt}\selectfont
+         \microtypecontext{tracking=true}%
+         \SetTracking{encoding=*}{200}\lsstyle
+         \MakeUppercase{section\enspace\@arabic\c@section}\par
+       \endgroup
+       \vskip2em
+       {\color{ink}\fontsize{60pt}{66pt}\selectfont\lseries%
+         \parbox[t]{\textwidth}{\raggedright%
+           \textls[-30]{\insertsection}}\par}%
+     \end{flushleft}
+     \vfill
+   \end{frame}}%
+}
+
+% ---- Footer -----------------------------------------------------------
+% Default: page number only, bottom-right, 7pt ink60. The base.sty
+% dispatcher exposes \if@luhmann@chrome — when set, restore the full
+% section + progress-bar footline.
+
+\if@luhmann@chrome
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode%
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=14mm,rightskip=14mm]{footline}%
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertsection}%
+          \hfill%
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
+        \end{beamercolorbox}%
+      }%
+      \vskip2pt
+      % Guard against first-pass divide-by-zero: \inserttotalframenumber
+      % is 0 before .aux is written.
+      \hbox to \paperwidth{%
+        {\color{accent}%
+         \ifnum\inserttotalframenumber>0
+           \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.4pt}%
+         \else
+           \rule{0pt}{0.4pt}%
+         \fi}%
+        \hfill%
+      }%
+    \fi
+  }
+\else
+  % No-chrome footer: ~10mm safe band at the bottom. beamercolorbox
+  % idiom with explicit ht/dp so beamer measures the reserved space and
+  % subtracts it from the body text area.
+  \setbeamertemplate{footline}{%
+    \ifnum\c@framenumber=1\else
+      \leavevmode
+      \hbox{%
+        \begin{beamercolorbox}[wd=\paperwidth,ht=4mm,dp=6mm,rightskip=8mm]{footline}%
+          \hfill
+          {\fontsize{7pt}{9pt}\selectfont\color{ink60}\insertframenumber}%
+        \end{beamercolorbox}%
+      }%
+    \fi
+  }
+\fi
+
+% ---- Last slide -------------------------------------------------------
+% Single line, vertically centered, left-anchored at 14mm: title in 22pt
+% ink60 medium sentence case; one line below 10pt ink60
+% "Thank you · <author>". QR bottom-right.
+
+\renewcommand{\luhmann@lastslide@template}{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+     \vfill
+     \begin{flushleft}
+       {\color{ink60}\fontsize{22pt}{26pt}\selectfont\mdseries%
+         \parbox[t]{\textwidth}{\raggedright%
+           \textls[-10]{\inserttitle}}\par}%
+       \vskip1em
+       {\color{ink60}\fontsize{10pt}{12pt}\selectfont%
+         Thank you\enspace\textperiodcentered\enspace\insertauthor\par}%
+     \end{flushleft}
+     \vfill
+     \begin{textblock*}{2cm}(140mm,70mm)
+       \luhmann@qrslot
+     \end{textblock*}
+   \end{frame}}%
+}
+
+\endinput
