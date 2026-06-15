@@ -69,7 +69,7 @@
       \hbox{%
         \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=8mm,rightskip=8mm]{footline}%
           {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}%
-            \ifx\insertsection\@empty\else\insertsection\fi}%
+            \ifnum\value{section}>0 \insertsection\fi}%
           \hfill%
           {\fontsize{7pt}{8pt}\selectfont\scshape\color{ink60}\insertframenumber\,/\,\inserttotalframenumber}%
         \end{beamercolorbox}%
@@ -113,7 +113,7 @@
      {\scriptsize\scshape\color{ink60}%
       \insertauthor\enspace\textperiodcentered\enspace\insertdate\par}%
      \vskip2em
-     \ifx\insertslidelink\@empty\else
+     \ifx\insertslidelink\empty\else
        \qrcode[height=1.5cm]{\insertslidelink}\par
        \vskip1mm
        {\tiny\color{ink60}\luhmann@hostvalue}\par

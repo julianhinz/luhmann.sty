@@ -4,6 +4,44 @@ All notable changes to **luhmann.sty** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project loosely adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] — 2026-06-15
+
+Patch release applying the v3.0 release-review council's same-day verdict
+(6 reviewers + 3-member council; see
+`reviews/luhmann-sty-v3-release-2026-06-15/` in the research-wiki vault).
+
+### Fixed
+- **Park dark `ink60` contrast** — lifted from `RGB(160,150,138)` to
+  `RGB(200,188,172)` so body-secondary text passes WCAG 3:1 under typical
+  projector gamma (~2.4) in beige conference rooms. Identified by Iyer;
+  council voted v3.0.1.
+- **F9 anti-pattern survivor in `luhmann-outer-park.sty:72`** — replaced
+  `\ifx\insertsection\@empty\else…\fi` with the correct
+  `\ifnum\value{section}>0…\fi`. Identified by Schenk.
+- **`\empty` vs `\@empty` inconsistency in `luhmann-outer-park.sty:116`** —
+  harmonized to `\empty` matching base.sty and the other six outers.
+  Identified by Schenk.
+- **`tests/texput.log` accidentally committed** — removed. Identified by
+  the maintainer reviewer.
+
+### Verified, no fix needed
+- **Voss dark hairlines (I8)** — Iyer flagged "thins below projection
+  cliff," but reading `luhmann-outer-voss.sty` and `luhmann-inner-voss.sty`
+  shows all voss rules are ≥1.6pt (left-rail bar 2pt, progress fill 1.6pt,
+  no 0.4pt hairlines anywhere). The flag had no target in the actual code.
+
+### Deferred to v3.1
+Council-deferred per the user-context lens:
+- **C2 — sato regression** (180pt numeral too dominant, title-slide
+  collision): user "won't reach for sato in the next 12 months until it's
+  right"; needs a deliberate design call, not release-pressure patch.
+- **I3 — section divider compositional cohesion**: real design work.
+- **I4 — slot purity leaks** (font files calling `\color`/geometry).
+- **I6 — defensive footer code duplicated across themes**: should hoist
+  `\ifnum\inserttotalframenumber>0` and zero-pad guards to base.
+- **I7 — color-slot guard too strict** (forces kim to ship `ink60`/`ink20`
+  aliases for its native `ink70`/`ink40`/`ink15` ladder).
+
 ## [3.0] — 2026-06-14
 
 ### Added
