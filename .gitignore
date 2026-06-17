@@ -13,3 +13,4 @@
 *.snm
 *.toc
 *.synctex.gz
+docs/.tmp/
