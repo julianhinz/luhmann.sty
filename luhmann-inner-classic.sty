@@ -6,6 +6,16 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{luhmann-inner-classic}[2026/06/14 v3.0 classic inner]
 
+% ---- Frame geometry knobs (v3.1 I4: moved from font file) --------------
+% F1: reserve a 12mm footer-safe zone so itemize text can't run into
+% the footer hairline. Side margins at 8mm match the title-page grid.
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+\@ifundefined{beamer@bottommargin}{}{\setlength\beamer@bottommargin{12mm}}
+
+% ---- Caption styling (v3.1 I4: moved from font file) ------------------
+
+\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
+
 % ---- Frame title ------------------------------------------------------
 %
 % v1 signature: lowercased small-caps title with a thin ink20 rule.

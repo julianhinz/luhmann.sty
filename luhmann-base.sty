@@ -118,6 +118,38 @@
 % break inside tabular/minipage/TikZ nodes).
 \newcommand{\centergraphics}[2][]{\begin{center}\includegraphics[#1]{#2}\end{center}}
 
+% ---- Footer progress helpers (v3.1 I6: hoisted from outer files) -------
+% Both guard \inserttotalframenumber=0 (first-compile divide-by-zero).
+% Themes use these in their footline templates.
+
+% Progress-fill rule. #2 = thickness, optional #1 = full-bar width expression
+% (default \paperwidth). The rule's width equals #1 × (current/total frames),
+% guarded against \inserttotalframenumber=0 on first compile (renders nothing).
+\newcommand{\luhmann@progressrule}[2][\paperwidth]{%
+  \ifnum\inserttotalframenumber>0
+    \rule{\dimexpr#1*\insertframenumber/\inserttotalframenumber\relax}{#2}%
+  \fi
+}
+
+% Total-frame display: prints the total, or "--" if total is 0 (first compile).
+\newcommand{\luhmann@totalframes}{%
+  \ifnum\inserttotalframenumber>0 \inserttotalframenumber\else --\fi
+}
+
+% Zero-padded total-frame display (e.g. "01"-"99"), optional #1 = fallback
+% when total is 0 (default "--"). Used by themes whose footer counter is
+% mono-figure-padded (sato, studio).
+\newcommand{\luhmann@totalframespad}[1][--]{%
+  \ifnum\inserttotalframenumber>0
+    \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
+  \else #1\fi
+}
+
+% Zero-padded current frame number ("01"-"99"). Mate of \luhmann@totalframespad.
+\newcommand{\luhmann@framenumberpad}{%
+  \ifnum\insertframenumber<10 0\fi\insertframenumber%
+}
+
 % ---- \flat math-mode guard (F6) ---------------------------------------
 
 \let\luhmann@origflat\flat
@@ -180,7 +212,25 @@
 }
 \newcommand{\lastslide}{\luhmann@lastslide@template}
 
+% ---- Auto-alias wider gray ladder (v3.1 I7) ----------------------------
+% Themes with a wider gray ladder (kim's `ink70`/`ink40`/`ink15`) used to
+% have to ship `\colorlet{ink60}{ink70}` aliases manually. Now base does
+% it automatically — if `ink60` is missing but `ink70` exists, alias.
+\AtBeginDocument{%
+  \makeatletter
+  \@ifundefined{\string\color@ink60}{%
+    \@ifundefined{\string\color@ink70}{}{\colorlet{ink60}{ink70}}%
+  }{}%
+  \@ifundefined{\string\color@ink20}{%
+    \@ifundefined{\string\color@ink15}{}{\colorlet{ink20}{ink15}}%
+  }{}%
+  \makeatother
+}
+
 % ---- Color-slot guard (custom-theme safety) ---------------------------
+% Runs AFTER the auto-alias above (AtBeginDocument hooks run in registration
+% order), so kim's wider-ladder theme satisfies the contract without explicit
+% aliases.
 
 \AtBeginDocument{%
   \makeatletter
@@ -188,7 +238,7 @@
     \@ifundefined{\string\color@\luhmann@col}{%
       \PackageError{luhmann}%
         {Color `\luhmann@col' not defined by theme `\luhmann@theme'}%
-        {Every theme's luhmann-color-<theme>.sty must define paper, ink, ink60, ink20, accent, pos, neg, neu. See README sections.}%
+        {Every theme's luhmann-color-<theme>.sty must define paper, ink, accent, pos, neg, neu, plus either ink60+ink20 OR ink70+ink15 (auto-aliased). See README sections.}%
     }{}%
   }%
   \makeatother

@@ -135,12 +135,8 @@
             \ifnum\value{section}>0 \trackcaps{\insertsection}\fi}%
           \hfill%
           {\ttfamily\fontsize{8pt}{10pt}\selectfont\color{ink60}%
-            \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
-            % Defensive guard — single-pass compiles can see
-            % \inserttotalframenumber = 0.
-            \ifnum\inserttotalframenumber>0
-              \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
-            \else 00\fi}%
+            % v3.1 I6: padded frame counter via base helpers.
+            \luhmann@framenumberpad\,/\,\luhmann@totalframespad[00]}%
         \end{beamercolorbox}%
       }%
     \fi

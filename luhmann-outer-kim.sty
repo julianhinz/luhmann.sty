@@ -109,12 +109,8 @@
         \vskip1pt
         \hbox to \paperwidth{%
           \hspace*{8mm}%
-          {\color{accent}%
-           \ifnum\inserttotalframenumber>0
-             \rule{\dimexpr(\paperwidth-16mm)*\insertframenumber/\inserttotalframenumber\relax}{2pt}%
-           \else
-             \rule{0pt}{2pt}%
-           \fi}%
+          % v3.1 I6: divide-by-zero guard hoisted to \luhmann@progressrule.
+          {\color{accent}\luhmann@progressrule[\paperwidth-16mm]{2pt}}%
           \hfill
           \hspace*{8mm}%
         }%

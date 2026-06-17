@@ -125,7 +125,7 @@
           \hfill%
           {\scriptsize\scshape\color{ink60}%
            \insertframenumber\,/\,%
-           \ifnum\inserttotalframenumber>0 \inserttotalframenumber\else --\fi}%
+           \luhmann@totalframes}%
         \end{beamercolorbox}%
       }%
       \vskip-1pt
@@ -134,13 +134,10 @@
       }%
       \vskip-0.4pt
       \if@luhmann@progress
-        \ifnum\inserttotalframenumber>0
-          \hbox to \paperwidth{%
-            {\color{accent}%
-             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{1.5pt}}%
-            \hfill%
-          }%
-        \fi
+        \hbox to \paperwidth{%
+          {\color{accent}\luhmann@progressrule{1.5pt}}%
+          \hfill%
+        }%
       \fi
     \fi
   }

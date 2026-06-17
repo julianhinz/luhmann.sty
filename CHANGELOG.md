@@ -4,6 +4,47 @@ All notable changes to **luhmann.sty** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project loosely adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] — 2026-06-17
+
+Backlog burn from the v3.0 release-review council. C2 (sato regression)
+plus three of the four v3.1-deferred items (I4, I6, I7) landed.
+
+### Fixed
+- **C2 — sato regression** (round-2 ground restored):
+  - Section divider numeral scaled 180pt → 120pt, bleed offset adjusted
+    so visible portion sits at ~40% slide height (was ~65%, "screamy" per
+    Vogel).
+  - Section title 44pt → 40pt; title anchor moved to (0.28, 30mm).
+  - Title-slide subtitle width clamped to 0.62 paperwidth via minipage;
+    subtitle font 14pt → 11pt so it fits on one line.
+  - Title-slide author/date textblock pushed 0.86 → 0.93 paperheight;
+    author and date combined onto one row (author · date).
+  - Frame title leading vskip 2mm → 6mm so baseline lands at ~12mm
+    (system standard).
+- **I4 — slot purity leaks** (Janků): font files were calling `\color{...}`
+  in `\heading` overrides. Moved `luhmann-font-park.sty`'s and
+  `luhmann-font-studio.sty`'s `\heading` overrides + studio's `\datum` to
+  the corresponding inner files. Moved `luhmann-font-classic.sty`'s
+  caption styling and `\setbeamersize`/`\beamer@bottommargin` to
+  `luhmann-inner-classic.sty`. Font files now pure typography.
+- **I6 — footer guard DRY** (Maintainer): added three helpers to
+  `luhmann-base.sty`:
+  - `\luhmann@progressrule[width]{thickness}` — divide-by-zero-guarded
+    progress fill rule.
+  - `\luhmann@totalframes` — total-frame count, or `--` if 0.
+  - `\luhmann@totalframespad[fallback]` + `\luhmann@framenumberpad` —
+    zero-padded counters (used by sato + studio).
+  All 7 outer files updated to use the helpers; ~30 lines of duplicated
+  `\ifnum\inserttotalframenumber>0` guards removed.
+- **I7 — color guard too strict** (Schenk): base.sty now auto-aliases
+  `ink60→ink70` and `ink20→ink15` at `\AtBeginDocument` when the wider
+  ladder is present. Kim's explicit aliases removed.
+
+### Deferred to v3.2
+- **I3 — section divider compositional cohesion**: real design call;
+  Marchetti and Vogel disagreed on direction in round-2 review. Needs a
+  proper brainstorm.
+
 ## [3.0.1] — 2026-06-15
 
 Patch release applying the v3.0 release-review council's same-day verdict

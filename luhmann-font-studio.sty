@@ -54,13 +54,7 @@
 \setbeamerfont{date}{size=\fontsize{8pt}{10pt}\selectfont}
 \setbeamerfont{institute}{size=\fontsize{8pt}{10pt}\selectfont}
 
-% Override base's \heading shell — type-as-mass on the slide body.
-\renewcommand{\heading}[1]{%
-  {\blkseries\fontsize{28pt}{32pt}\selectfont\color{accent}%
-   \textls[-30]{\trackcaps{#1}}}%
-}
-
-% \datum — small mono inline accent (used in body text)
-\providecommand{\datum}[1]{{\ttfamily\color{accent}#1}}
+% Note: \heading and \datum overrides moved to luhmann-inner-studio.sty
+% (v3.1 I4: they reference \color{accent}, which is a palette concern).
 
 \endinput

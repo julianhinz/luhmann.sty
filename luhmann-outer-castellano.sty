@@ -112,12 +112,8 @@
       % Guard against first-pass divide-by-zero: \inserttotalframenumber
       % is 0 before .aux is written.
       \hbox to \paperwidth{%
-        {\color{accent}%
-         \ifnum\inserttotalframenumber>0
-           \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.4pt}%
-         \else
-           \rule{0pt}{0.4pt}%
-         \fi}%
+        % v3.1 I6: divide-by-zero guard hoisted to \luhmann@progressrule.
+        {\color{accent}\luhmann@progressrule{0.4pt}}%
         \hfill%
       }%
     \fi

@@ -121,14 +121,11 @@
       }%
       \vskip0pt
       \if@luhmann@progress
-        % Guard against \inserttotalframenumber=0 on first single-pass compiles.
-        \ifnum\inserttotalframenumber>0
-          \hbox to \paperwidth{%
-            {\color{accent}%
-             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{1.6pt}}%
-            \hfill%
-          }%
-        \fi
+        % v3.1 I6: divide-by-zero guard hoisted to \luhmann@progressrule.
+        \hbox to \paperwidth{%
+          {\color{accent}\luhmann@progressrule{1.6pt}}%
+          \hfill%
+        }%
       \fi
     \fi
   }

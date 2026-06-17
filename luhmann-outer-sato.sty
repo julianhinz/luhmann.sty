@@ -219,10 +219,8 @@
           \fi
           \hfill%
           {\fontsize{7.5pt}{9pt}\selectfont\ttfamily\color{ink60}%
-           \ifnum\insertframenumber<10 0\fi\insertframenumber\,/\,%
-           \ifnum\inserttotalframenumber>0
-             \ifnum\inserttotalframenumber<10 0\fi\inserttotalframenumber%
-           \else --\fi}%
+           % v3.1 I6: padded frame counter via base helpers.
+           \luhmann@framenumberpad\,/\,\luhmann@totalframespad}%
         \end{beamercolorbox}%
       }%
     \fi

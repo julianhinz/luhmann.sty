@@ -51,15 +51,8 @@
 % Block title — semibold via Source Sans Pro's sb weight.
 \setbeamerfont{block title}{series=\sbseries, size=\normalsize}
 
-% ---- Caption styling --------------------------------------------------
-
-\captionsetup{labelformat=empty, size=footnotesize, font={sf}, textfont={color=ink60}}
-
-% ---- Frame geometry knobs --------------------------------------------
-
-% F1: reserve a 12mm footer-safe zone so itemize text can't run into
-% the footer hairline. Side margins at 8mm match the title-page grid.
-\setbeamersize{text margin left=8mm, text margin right=8mm}
-\@ifundefined{beamer@bottommargin}{}{\setlength\beamer@bottommargin{12mm}}
+% Note: caption styling and frame geometry moved to luhmann-inner-classic.sty
+% (v3.1 I4: caption color and \setbeamersize are template/chrome concerns,
+% not pure font typography).
 
 \endinput

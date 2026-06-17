@@ -30,11 +30,9 @@
 \fi
 
 % Legacy aliases. base.sty's color-slot guard checks for ink60/ink20 —
-% kim uses the wider ink70/ink40/ink15 ladder, so alias the legacy names
-% to the closest kim equivalents so both the guard and any user-body
-% references (example-body.tex uses ink60/ink20 in TikZ) resolve.
-\colorlet{ink60}{ink70}
-\colorlet{ink20}{ink15}
+% v3.1 I7: kim uses the wider ink70/ink40/ink15 ladder. base.sty now
+% auto-aliases ink60→ink70 and ink20→ink15 at \AtBeginDocument when only
+% the wider ladder is present, so no explicit aliases here.
 
 \colorlet{BlackGray}{ink}
 \colorlet{DarkGray}{ink70}

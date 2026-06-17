@@ -60,7 +60,7 @@
 \setbeamerfont{date}{size=\scriptsize, series=\scshape}
 \setbeamerfont{institute}{size=\scriptsize, series=\scshape}
 
-% Override base's \heading shell — Garamond italic, ink, single-spacing.
-\renewcommand{\heading}[1]{\Huge\itshape\color{ink}\singlespacing #1}
+% Note: \heading override moved to luhmann-inner-park.sty (it references
+% \color{ink}, which is a palette concern; font files stay pure typography).
 
 \endinput

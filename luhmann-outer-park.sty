@@ -81,15 +81,11 @@
       }%
       \vskip-0.6pt
       \if@luhmann@progress
-        % F8: guard against first-pass divide-by-zero when
-        % \inserttotalframenumber hasn't been read from the .aux yet.
-        \ifnum\inserttotalframenumber>0
-          \hbox to \paperwidth{%
-            {\color{accent}%
-             \rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{0.6pt}}%
-            \hfill%
-          }%
-        \fi
+        % v3.1 I6: divide-by-zero guard hoisted to \luhmann@progressrule.
+        \hbox to \paperwidth{%
+          {\color{accent}\luhmann@progressrule{0.6pt}}%
+          \hfill%
+        }%
       \fi
     \fi
   }
