@@ -94,19 +94,24 @@
   \begin{flushleft}%
     {\usebeamerfont{institute}\color{ink60}\trackcaps{\insertinstitute}\par}%
     \vskip8mm
+    % v3.1 C2: clamp title block width so subtitle can't collide with QR column.
+    % Title 28pt (was 32pt), subtitle 11pt (was 14pt) so the whole block fits
+    % above the author/date row without wrapping into the QR.
+    \begin{minipage}{0.62\paperwidth}\raggedright
     {\color{ink}\displayitalic{%
-       \fontsize{32pt}{38pt}\selectfont
+       \fontsize{28pt}{32pt}\selectfont
        \textls[-15]{\inserttitle}}\par}%
     \vskip3mm
-    {\color{accent}\rule{6cm}{1.6pt}}\par
-    \vskip4mm
-    {\color{ink60}\fontsize{14pt}{18pt}\selectfont\itshape\insertsubtitle\par}%
+    {\color{accent}\rule{5cm}{1.6pt}}\par
+    \vskip3mm
+    {\color{ink60}\fontsize{11pt}{14pt}\selectfont\itshape\insertsubtitle\par}%
+    \end{minipage}
   \end{flushleft}%
-  \begin{textblock*}{0.6\paperwidth}(8mm,0.86\paperheight)
+  % v3.1 C2: author/date row pushed from 0.86 → 0.93 paperheight so it can't
+  % collide with the title-block subtitle ending around 0.85 paperheight.
+  \begin{textblock*}{0.6\paperwidth}(8mm,0.93\paperheight)
     {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
-     \trackcaps{\insertauthor}\par}%
-    \vskip0.6mm
-    {\fontsize{8pt}{10pt}\selectfont\color{ink60}%
+     \trackcaps{\insertauthor}\enspace\textperiodcentered\enspace
      \trackcaps{\insertdate}\par}%
   \end{textblock*}
   \begin{textblock*}{2.2cm}(\dimexpr\paperwidth-10mm-2.2cm\relax,%
@@ -131,20 +136,21 @@
    \begin{frame}[plain,noframenumbering]
      \sato@cobaltgrid%
      \begin{tikzpicture}[remember picture, overlay]
-       % 180pt Inconsolata bold numeral, bleeding off bottom-left so
-       % only top half shows. `zi4` is Inconsolata's NFSS family name.
+       % v3.1 C2: scaled from 180pt to 120pt. Vogel: 180pt at ~65% slide
+       % height was screamy; 120pt sits at ~42% — still the design anchor
+       % but contained as a section-signature, not a poster.
        \node[anchor=base west, text=accent,
-             font=\fontfamily{zi4}\fontseries{b}\fontsize{180pt}{180pt}\selectfont,
+             font=\fontfamily{zi4}\fontseries{b}\fontsize{120pt}{120pt}\selectfont,
              inner sep=0pt]
-         (num) at ($(current page.south west) + (8mm,-22mm)$)
+         (num) at ($(current page.south west) + (8mm,-12mm)$)
          {\ifnum\value{section}<10 0\fi\arabic{section}};
        % Italic EB Garamond title, baseline-anchored to numeral cap top.
        % Wrapped in a minipage so the \fontfamily switch survives line
        % breaks (TikZ `text width` nodes eat font-switch macros).
        \node[anchor=base west, text=ink, inner sep=0pt]
-         (title) at ($(current page.south west) + (0.30\paperwidth,38mm)$)
+         (title) at ($(current page.south west) + (0.28\paperwidth,30mm)$)
          {\begin{minipage}[t]{\sato@sectiontitlewidth}\raggedright
-          \displayitalic{\fontsize{44pt}{48pt}\selectfont\insertsection}%
+          \displayitalic{\fontsize{40pt}{44pt}\selectfont\insertsection}%
           \end{minipage}};
        % Cobalt rule below the title, anchored to title.south west.
        \draw[accent, line width=1.6pt]
